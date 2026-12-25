@@ -15,7 +15,7 @@ This sample plugin demonstrates some of the basic functionality the plugin API c
 
 ## Development requirements
 
-- [Node.js](https://nodejs.org) LTS (18 or newer) and npm
+- [Node.js](https://nodejs.org) 24 or newer and npm
 - [Obsidian](https://obsidian.md) with a vault to test in
 - The [Hot Reload](https://github.com/pjeby/hot-reload) community plugin, installed and enabled in that test vault
 - `OBSIDIAN_TEST_VAULT` set to the absolute path of the test vault. The repo's `mise.toml` sets it if you use [mise](https://mise.jdx.dev), but any way of exporting it works.
@@ -81,7 +81,7 @@ If you do not use GitHub Actions, you can release by hand instead:
 ## How to use
 
 - Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
+- Make sure your NodeJS is at least v24 (`node --version`).
 - `npm i` to install dependencies.
 - `npm run dev` to start compilation in watch mode.
 
