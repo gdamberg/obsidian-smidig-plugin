@@ -4,6 +4,15 @@ updates:
       directory: /
       schedule:
           interval: weekly
+      # Major bumps (ESLint, TypeScript, ...) are done by hand, when the
+      # Obsidian lint plugin supports them.
+      ignore:
+          - dependency-name: '*'
+            update-types: ['version-update:semver-major']
+      groups:
+          dev-dependencies:
+              dependency-type: development
+              patterns: ['*']
     - package-ecosystem: github-actions
       directory: /
       schedule:
