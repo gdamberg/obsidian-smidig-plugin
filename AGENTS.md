@@ -6,6 +6,42 @@
 - Entry point: `src/main.ts` compiled to `main.js` and loaded by Obsidian.
 - Required release artifacts: `main.js`, `manifest.json`, and optional `styles.css`.
 
+## Smidig architecture
+
+Smidig is one plugin made of independent **features**, each of which the user can switch on or off. This section is specific to this repo and wins over the generic examples below (for instance "Organize code across multiple files").
+
+### Layout
+
+```
+src/
+  main.ts                 # lifecycle only: resolve settings, start FeatureManager, add settings tab
+  settings.ts             # SmidigSettings shape and resolveSettings() (merges saved data with defaults)
+  core/
+    feature.ts            # Feature base class, FeatureDefinition, defineFeature()
+    feature-manager.ts    # owns running features, enable/disable, per-feature settings access
+    settings-tab.ts       # declarative settings tab built from the feature definitions
+  features/
+    index.ts              # FEATURES: the one list of all features (settings order = list order)
+    <feature-id>/index.ts # one folder per feature; private helpers (modals, settings) stay inside
+```
+
+### Rules
+
+- **A feature is an Obsidian `Component`.** Switching it on creates a fresh instance and calls `plugin.addChild()`; switching it off calls `removeChild()`, which unloads it. Never reuse an instance after it unloaded.
+- **Use the feature's own `register*` helpers** (`registerEvent`, `registerDomEvent`, `registerInterval`, `register`), never the plugin's. The plugin's last until the whole plugin unloads, so they would leak when a feature is toggled off.
+- **Use the `Feature` helpers** `addCommand`, `addRibbonIcon` and `addStatusBarItem`. Obsidian can't remove commands at runtime, so `addCommand` wraps the callbacks to hide the command while the feature is off. The other two remove their element on unload. Command ids stay stable.
+- **Declare features with `defineFeature({ id, name, description, defaultEnabled?, defaultSettings?, settings?, create })`** and list them in `features/index.ts`. Adding a feature means one folder plus one line there. A feature's `id` is its settings key: never rename it after release.
+- **Defaults:** `defaultEnabled` is false unless set. Features that only need a toggle omit `defaultSettings` and `settings`.
+- **Settings storage** in `data.json` is `{ features: { [id]: { enabled, settings } } }`. `resolveSettings()` fills in defaults per feature, so new features and new settings never break an existing file, and it keeps state for unknown ids.
+- **Settings UI is declarative** (Obsidian 1.13+ `getSettingDefinitions()`), so every row is searchable. A feature lists its rows in `defineFeature({ settings })` as data, with plain control keys such as `text`. The tab turns them into `<id>.settings.<key>` and hides them while the feature is off. Rows live on the definition, not the instance, because an instance only exists while the feature is on. Don't add imperative `display()` code.
+- **React to setting changes** with the optional `onSettingsChange()` method on the feature. The manager calls it after saving. Read `this.settings` at use time instead of caching values.
+- **Features must not depend on each other.** If that need appears, add a `requires` check in the manager instead of importing across feature folders.
+- `main.ts` stays lifecycle-only. A failing feature must not stop the others: the manager catches errors at start.
+
+### Dev workflow
+
+`manifest.json` has `minAppVersion` 1.15.0. The repo is symlinked into the test vault by `npm run dev:link` (needs `OBSIDIAN_TEST_VAULT`), and Hot Reload picks up `npm run dev` rebuilds. See `README.md`.
+
 ## Environment & tooling
 
 - Node.js: use current LTS (Node 18+ recommended).

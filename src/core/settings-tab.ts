@@ -1,0 +1,89 @@
+import {
+	App,
+	PluginSettingTab,
+	SettingDefinition,
+	SettingDefinitionItem,
+	SettingGroupItem,
+} from 'obsidian';
+import type SmidigPlugin from '../main';
+
+const ENABLED = 'enabled';
+const SETTINGS_PREFIX = 'settings.';
+
+/**
+ * Declarative settings: one toggle per feature, followed by the feature's own
+ * rows while it is on. Control keys are `<feature id>.enabled` and
+ * `<feature id>.settings.<name>`; feature ids never contain a dot.
+ */
+export class SmidigSettingTab extends PluginSettingTab {
+	constructor(
+		app: App,
+		private readonly plugin: SmidigPlugin,
+	) {
+		super(app, plugin);
+	}
+
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const { features } = this.plugin;
+		const items: SettingGroupItem[] = [];
+
+		for (const def of features.definitions) {
+			items.push({
+				name: def.name,
+				desc: def.description,
+				control: { type: 'toggle', key: `${def.id}.${ENABLED}` },
+			});
+
+			for (const item of def.settings ?? []) {
+				items.push(this.scope(def.id, item));
+			}
+		}
+
+		return [{ type: 'group', heading: 'Features', items }];
+	}
+
+	getControlValue(key: string): unknown {
+		const { id, rest } = splitKey(key);
+		const { features } = this.plugin;
+		if (rest === ENABLED) return features.isEnabled(id);
+		return features.getSetting(id, rest.slice(SETTINGS_PREFIX.length));
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		const { id, rest } = splitKey(key);
+		const { features } = this.plugin;
+		if (rest === ENABLED) {
+			await features.setEnabled(id, value === true);
+			this.refreshDomState();
+		} else {
+			await features.setSetting(
+				id,
+				rest.slice(SETTINGS_PREFIX.length),
+				value,
+			);
+		}
+	}
+
+	/** Prefixes the control key with the feature and hides the row while it is off. */
+	private scope(id: string, item: SettingDefinition): SettingDefinition {
+		const own = item.visible;
+		const scoped = {
+			...item,
+			visible: () =>
+				this.plugin.features.isEnabled(id) &&
+				(typeof own === 'function' ? own() : (own ?? true)),
+		};
+		if (item.control) {
+			scoped.control = {
+				...item.control,
+				key: `${id}.${SETTINGS_PREFIX}${item.control.key}`,
+			};
+		}
+		return scoped;
+	}
+}
+
+function splitKey(key: string): { id: string; rest: string } {
+	const dot = key.indexOf('.');
+	return { id: key.slice(0, dot), rest: key.slice(dot + 1) };
+}

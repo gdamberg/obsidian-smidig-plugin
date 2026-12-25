@@ -1,43 +1,35 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import type { FeatureDefinition } from './core/feature';
 
-/** The settings this plugin saves. */
-export interface MyPluginSettings {
-	/** An example text setting. */
-	mySetting: string;
+/** Saved state of one feature. */
+export interface FeatureState {
+	enabled: boolean;
+	/** The feature's own settings. Empty for toggle-only features. */
+	settings: object;
 }
 
-/** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
-};
+/** The settings this plugin saves to `data.json`. */
+export interface SmidigSettings {
+	features: Record<string, FeatureState>;
+}
 
-/** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+/**
+ * Builds the settings from saved data. Each known feature gets its defaults
+ * filled in, so adding a feature or a setting never breaks an old `data.json`.
+ * State for unknown feature ids is kept, in case a feature comes back.
+ */
+export function resolveSettings(
+	saved: Partial<SmidigSettings> | null,
+	definitions: FeatureDefinition[],
+): SmidigSettings {
+	const features: Record<string, FeatureState> = { ...saved?.features };
 
-	constructor(app: App, plugin: MyPlugin) {
-		super(app, plugin);
-		this.plugin = plugin;
+	for (const def of definitions) {
+		const prev = features[def.id];
+		features[def.id] = {
+			enabled: prev?.enabled ?? def.defaultEnabled ?? false,
+			settings: { ...def.defaultSettings, ...prev?.settings },
+		};
 	}
 
-	/** Builds the tab's content each time the user opens it. */
-	display(): void {
-		const { containerEl } = this;
-
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
-					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-	}
+	return { features };
 }

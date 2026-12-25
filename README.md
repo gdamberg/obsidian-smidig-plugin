@@ -13,6 +13,29 @@ This sample plugin demonstrates some of the basic functionality the plugin API c
 - Registers a global click event and outputs a Notice on click.
 - Registers a global interval which logs 'setInterval' to the console.
 
+## Development requirements
+
+- [Node.js](https://nodejs.org) LTS (18 or newer) and npm
+- [Obsidian](https://obsidian.md) with a vault to test in
+- The [Hot Reload](https://github.com/pjeby/hot-reload) community plugin, installed and enabled in that test vault
+- `OBSIDIAN_TEST_VAULT` set to the absolute path of the test vault. The repo's `mise.toml` sets it if you use [mise](https://mise.jdx.dev), but any way of exporting it works.
+
+## Development workflow
+
+One-time setup:
+
+1. Run `npm install`.
+2. Run `npm run dev:link`. This symlinks the repo to `$OBSIDIAN_TEST_VAULT/.obsidian/plugins/smidig`. It refuses to overwrite an existing folder that isn't already a link to this repo.
+3. In the test vault, enable **Smidig** in **Settings → Community plugins**.
+
+Build loop:
+
+1. Run `npm run dev`. esbuild rebuilds `main.js` at the repo root on every save, with inline sourcemaps.
+2. Edit files under `src/`. Hot Reload reloads the plugin in the vault after each rebuild. If it doesn't, add an empty `.hotreload` file to the repo root.
+3. Before pushing, run `npm run build` (type check and production bundle) and `npm run lint`.
+
+Plugin settings are saved to `data.json` in the repo root because of the symlink. It is gitignored.
+
 ## First time developing plugins?
 
 Quick starting guide for new plugin devs:
