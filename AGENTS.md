@@ -33,10 +33,21 @@ src/
 - **Declare features with `defineFeature({ id, name, description, defaultEnabled?, defaultSettings?, settings?, create })`** and list them in `features/index.ts`. Adding a feature means one folder plus one line there. A feature's `id` is its settings key: never rename it after release.
 - **Defaults:** `defaultEnabled` is false unless set. Features that only need a toggle omit `defaultSettings` and `settings`.
 - **Settings storage** in `data.json` is `{ features: { [id]: { enabled, settings } } }`. `resolveSettings()` fills in defaults per feature, so new features and new settings never break an existing file, and it keeps state for unknown ids.
-- **Settings UI is declarative** (Obsidian 1.13+ `getSettingDefinitions()`), so every row is searchable. A feature lists its rows in `defineFeature({ settings })` as data, with plain control keys such as `text`. The tab turns them into `<id>.settings.<key>` and hides them while the feature is off. Rows live on the definition, not the instance, because an instance only exists while the feature is on. Don't add imperative `display()` code.
+- **Settings UI is declarative** (Obsidian 1.13+ `getSettingDefinitions()`), so every row is searchable. A feature lists its rows in `defineFeature({ settings })` as data, with plain control keys such as `text`. The tab turns them into `<id>.settings.<key>` and puts them on a subpage of their own, together with the feature's on/off toggle, so the main page stays short. The main page shows the subpage link with On or Off. The rows are hidden while the feature is off. Toggle-only features have no subpage and keep their toggle on the main page. Rows live on the definition, not the instance, because an instance only exists while the feature is on. Don't add imperative `display()` code.
 - **React to setting changes** with the optional `onSettingsChange()` method on the feature. The manager calls it after saving. Read `this.settings` at use time instead of caching values.
 - **Features must not depend on each other.** If that need appears, add a `requires` check in the manager instead of importing across feature folders.
 - `main.ts` stays lifecycle-only. A failing feature must not stop the others: the manager catches errors at start.
+
+### Settings design (the owner's preferences)
+
+Follow these for every new feature. The mechanics are in the rules above.
+
+- **Keep the main settings page short.** It has one entry per feature and nothing else.
+- **Toggle-only feature:** its on/off toggle sits on the main page.
+- **Feature with settings:** it appears on the main page as a link to its own subpage, showing On or Off. The subpage starts with the feature's on/off toggle, followed by all of its settings. Don't scatter a feature's settings across pages or leave its toggle on the main page.
+- **Settings appear only while the feature is on.** The toggle itself always stays visible.
+- **Use a dropdown when the user chooses where or how something is shown.** For example, a placement setting offers the possible locations in one dropdown. Don't use a set of toggles for options that describe one choice. Add a "both" option when combining locations makes sense.
+- **Everything searchable.** Define rows declaratively with clear names, so Obsidian's settings search finds them.
 
 ### Dev workflow
 

@@ -6,3 +6,12 @@ available in the app when your plugin is enabled.
 If your plugin does not need CSS, delete this file.
 
 */
+
+.smidig-last-edited {
+	width: var(--line-width);
+	max-width: var(--max-width);
+	margin-inline: var(--content-margin);
+	margin-block: var(--size-4-1) var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
