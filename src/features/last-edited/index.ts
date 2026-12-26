@@ -117,7 +117,7 @@ export const lastEditedFeature = defineFeature<LastEditedSettings>({
 	name: 'Last edited',
 	description: 'Shows when the open note was last edited.',
 	defaultEnabled: true,
-	defaultSettings: { placement: 'both', format: 'system' },
+	defaultSettings: { placement: 'status-bar', format: 'relative' },
 	settings: [
 		{
 			name: 'Show in',
