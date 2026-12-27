@@ -1,4 +1,11 @@
-import { App, Command, Component, SettingDefinition } from 'obsidian';
+import {
+	App,
+	Command,
+	Component,
+	ItemView,
+	SettingDefinition,
+	WorkspaceLeaf,
+} from 'obsidian';
 import type SmidigPlugin from '../main';
 
 /** What a feature receives when it is switched on. */
@@ -44,6 +51,33 @@ export function defineFeature<S extends object = Record<string, never>>(def: {
 	create(ctx: FeatureContext<S>): Feature<S>;
 }): FeatureDefinition {
 	return def as unknown as FeatureDefinition;
+}
+
+type ViewCreator = (leaf: WorkspaceLeaf) => ItemView;
+
+/**
+ * Obsidian can't unregister a view type, and registering one twice throws.
+ * So each type is registered once per plugin, and this table holds the
+ * creator of whichever feature instance is currently on (null while off).
+ */
+const viewCreators = new WeakMap<object, Map<string, ViewCreator | null>>();
+
+/** Stands in for a view whose feature was switched off. */
+class InertView extends ItemView {
+	constructor(
+		leaf: WorkspaceLeaf,
+		private readonly type: string,
+	) {
+		super(leaf);
+	}
+
+	getViewType(): string {
+		return this.type;
+	}
+
+	getDisplayText(): string {
+		return '';
+	}
 }
 
 /**
@@ -123,6 +157,31 @@ export abstract class Feature<
 		const el = this.ctx.plugin.addRibbonIcon(icon, title, callback);
 		this.register(() => el.remove());
 		return el;
+	}
+
+	/**
+	 * Registers a view type for the feature's lifetime. Switching the feature
+	 * off closes every open view of this type.
+	 */
+	protected addView(type: string, creator: ViewCreator): void {
+		const { plugin, app } = this.ctx;
+		let creators = viewCreators.get(plugin);
+		if (!creators) {
+			creators = new Map();
+			viewCreators.set(plugin, creators);
+		}
+		const table = creators;
+		if (!table.has(type)) {
+			plugin.registerView(
+				type,
+				(leaf) => table.get(type)?.(leaf) ?? new InertView(leaf, type),
+			);
+		}
+		table.set(type, creator);
+		this.register(() => {
+			table.set(type, null);
+			app.workspace.detachLeavesOfType(type);
+		});
 	}
 
 	/** Adds a status bar item that is removed when the feature is switched off. */

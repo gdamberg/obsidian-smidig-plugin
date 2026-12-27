@@ -80,3 +80,93 @@ If your plugin does not need CSS, delete this file.
 .smidig-linked-references-block > :last-child {
 	margin-bottom: 0;
 }
+
+.smidig-calendar {
+	padding: var(--size-4-3);
+}
+
+.smidig-calendar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-calendar-title {
+	font-weight: var(--font-semibold);
+}
+
+.smidig-calendar-nav {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-1);
+}
+
+.smidig-calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: var(--size-2-1);
+	text-align: center;
+}
+
+.smidig-calendar-grid.has-weeks {
+	grid-template-columns: auto repeat(7, 1fr);
+}
+
+.smidig-calendar-week {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	padding: var(--size-4-1) var(--size-4-2) var(--size-4-2) 0;
+	border-inline-end: var(--border-width) solid var(--background-modifier-border);
+	/* Grow into the grid gap, so the line has no breaks between weeks. */
+	margin-block: calc(var(--size-2-1) / -2);
+	padding-block: calc(var(--size-4-1) + var(--size-2-1) / 2) calc(var(--size-4-2) + var(--size-2-1) / 2);
+}
+
+.smidig-calendar-weekday {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	padding-block: var(--size-2-2);
+}
+
+.smidig-calendar-day {
+	position: relative;
+	padding-block: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+}
+
+.smidig-calendar-day:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.smidig-calendar-day.is-outside {
+	opacity: 0.4;
+}
+
+.smidig-calendar-day.is-weekend {
+	color: var(--text-faint);
+}
+
+.smidig-calendar-day.is-today {
+	color: var(--text-accent);
+	font-weight: var(--font-semibold);
+}
+
+.smidig-calendar-day.is-selected {
+	background-color: var(--background-modifier-active-hover);
+}
+
+.smidig-calendar-day.has-note::after {
+	content: '';
+	position: absolute;
+	bottom: var(--size-2-1);
+	left: 50%;
+	width: var(--size-4-3);
+	height: 2px;
+	margin-left: calc(var(--size-4-3) / -2);
+	border-radius: 1px;
+	background-color: currentColor;
+	opacity: 0.6;
+}
