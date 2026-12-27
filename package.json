@@ -1,6 +1,6 @@
 {
 	"name": "smidig",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Modular tools for your Obsidian vault",
 	"main": "main.js",
 	"type": "module",
