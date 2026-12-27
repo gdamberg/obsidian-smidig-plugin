@@ -1,15 +1,24 @@
-import { MarkdownView, setIcon, setTooltip, TFile } from 'obsidian';
+import { App, MarkdownView, Notice, setIcon, setTooltip, TFile } from 'obsidian';
 import { defineFeature, Feature } from '../../core/feature';
 
 const HIDE_CLS = 'smidig-properties-hidden';
 const SHOW_CLS = 'smidig-properties-shown';
 
 /** Obsidian's **Settings → Editor → Properties in document**. */
+/** Not in the public API, so reach it defensively. */
+function readSetting(app: App): unknown {
+	const vault = app.vault as unknown as { getConfig?(key: string): unknown };
+	return vault.getConfig?.('propertiesInDocument');
+}
+
 function propertiesSetting(view: MarkdownView): unknown {
-	const vault = view.app.vault as unknown as {
-		getConfig(key: string): unknown;
-	};
-	return vault.getConfig('propertiesInDocument');
+	return readSetting(view.app);
+}
+
+/** Whether this Obsidian still has the setting we depend on. */
+function isSupported(app: App): boolean {
+	const value = readSetting(app);
+	return value === 'visible' || value === 'hidden' || value === 'source';
 }
 
 function propertiesVisibleByDefault(view: MarkdownView): boolean {
@@ -30,6 +39,12 @@ class TogglePropertiesFeature extends Feature {
 	private readonly views = new Map<MarkdownView, ViewState>();
 
 	onload() {
+		if (!isSupported(this.app)) {
+			new Notice(
+				'Toggle properties is off: this version of Obsidian is not supported.',
+			);
+			return;
+		}
 		this.register(() => this.removeAll());
 
 		const refresh = () => this.refresh();
