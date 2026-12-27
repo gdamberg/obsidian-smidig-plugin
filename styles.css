@@ -35,3 +35,48 @@ If your plugin does not need CSS, delete this file.
 	.metadata-container:not(.mod-error):not([data-property-count='0']) {
 	display: var(--metadata-display-reading, block) !important;
 }
+
+.smidig-linked-references {
+	width: var(--line-width);
+	max-width: var(--max-width);
+	margin-inline: var(--content-margin);
+	margin-block: var(--size-4-8) var(--size-4-4);
+	padding: var(--size-4-3) var(--size-4-4);
+	background-color: var(--background-secondary);
+	border-radius: var(--radius-m);
+}
+
+.smidig-linked-references summary {
+	cursor: pointer;
+}
+
+.smidig-linked-references-title {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-linked-references-file {
+	margin-bottom: var(--size-4-3);
+	margin-inline-start: var(--size-4-3);
+}
+
+.smidig-linked-references-name {
+	font-weight: var(--font-semibold);
+}
+
+.smidig-linked-references-block {
+	margin-block: var(--size-2-2);
+	margin-inline-start: var(--size-4-3);
+	padding-inline-start: var(--size-4-2);
+	border-inline-start: var(--size-2-1) solid var(--background-modifier-border);
+}
+
+.smidig-linked-references-block > :first-child {
+	margin-top: 0;
+}
+
+.smidig-linked-references-block > :last-child {
+	margin-bottom: 0;
+}
