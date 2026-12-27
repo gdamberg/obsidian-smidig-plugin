@@ -15,3 +15,23 @@ If your plugin does not need CSS, delete this file.
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 }
+
+/*
+ * Obsidian shows properties with a long selector that needs the
+ * show-properties class, so these have to override it.
+ */
+.smidig-properties-hidden .metadata-container {
+	display: none !important;
+}
+
+.smidig-properties-shown
+	.markdown-source-view.is-live-preview
+	.metadata-container:not(.mod-error):not([data-property-count='0']) {
+	display: var(--metadata-display-editing, block) !important;
+}
+
+.smidig-properties-shown
+	.markdown-preview-view
+	.metadata-container:not(.mod-error):not([data-property-count='0']) {
+	display: var(--metadata-display-reading, block) !important;
+}

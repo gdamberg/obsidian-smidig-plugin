@@ -19,7 +19,7 @@ export interface FeatureDefinition {
 	id: string;
 	name: string;
 	description: string;
-	/** Whether the feature starts switched on for new users. Default: false. */
+	/** Whether the feature starts switched on for new users. Default: true. */
 	defaultEnabled?: boolean;
 	/** Omit for toggle-only features. */
 	defaultSettings?: object;

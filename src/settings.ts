@@ -26,7 +26,7 @@ export function resolveSettings(
 	for (const def of definitions) {
 		const prev = features[def.id];
 		features[def.id] = {
-			enabled: prev?.enabled ?? def.defaultEnabled ?? false,
+			enabled: prev?.enabled ?? def.defaultEnabled ?? true,
 			settings: { ...def.defaultSettings, ...prev?.settings },
 		};
 	}
