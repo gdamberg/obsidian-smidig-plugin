@@ -3,9 +3,11 @@ import {
 	PluginSettingTab,
 	SettingDefinition,
 	SettingDefinitionItem,
+	SettingDefinitionRender,
 	SettingGroupItem,
 } from 'obsidian';
 import type SmidigPlugin from '../main';
+import type { FeatureRenderSetting, FeatureSettingsApi } from './feature';
 
 const ENABLED = 'enabled';
 const SETTINGS_PREFIX = 'settings.';
@@ -80,14 +82,30 @@ export class SmidigSettingTab extends PluginSettingTab {
 	}
 
 	/** Prefixes the control key with the feature and hides the row while it is off. */
-	private scope(id: string, item: SettingDefinition): SettingDefinition {
+	private scope(
+		id: string,
+		item: SettingDefinition | FeatureRenderSetting,
+	): SettingDefinition {
 		const own = item.visible;
-		const scoped = {
-			...item,
-			visible: () =>
-				this.plugin.features.isEnabled(id) &&
-				(typeof own === 'function' ? own() : (own ?? true)),
-		};
+		const visible = () =>
+			this.plugin.features.isEnabled(id) &&
+			(typeof own === 'function' ? own() : (own ?? true));
+
+		if ('render' in item && item.render) {
+			const custom = item;
+			const api: FeatureSettingsApi = {
+				get: (key) => this.plugin.features.getSetting(id, key),
+				set: (key, value) => this.plugin.features.setSetting(id, key, value),
+			};
+			const row: SettingDefinitionRender = {
+				...custom,
+				visible,
+				render: (setting, group) => custom.render(setting, group, api),
+			};
+			return row;
+		}
+
+		const scoped: SettingDefinition = { ...item, visible };
 		if (item.control) {
 			scoped.control = {
 				...item.control,

@@ -151,7 +151,7 @@ If your plugin does not need CSS, delete this file.
 
 .smidig-calendar-day.is-today {
 	color: var(--text-accent);
-	font-weight: var(--font-semibold);
+	font-weight: var(--font-bold);
 }
 
 .smidig-calendar-day.is-selected {
@@ -169,4 +169,89 @@ If your plugin does not need CSS, delete this file.
 	border-radius: 1px;
 	background-color: currentColor;
 	opacity: 0.6;
+}
+
+.smidig-calendar-events {
+	margin-top: var(--size-4-4);
+	padding-top: var(--size-4-3);
+	border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.smidig-calendar-events-day {
+	font-weight: var(--font-semibold);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-calendar-events-note {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.smidig-calendar-events-event {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-2-3) var(--size-4-1);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.smidig-calendar-events-event:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.smidig-calendar-events-bar {
+	flex: 0 0 var(--size-4-1);
+	border-radius: var(--size-2-1);
+	background-color: var(--text-faint);
+}
+
+.smidig-calendar-events-title {
+	font-size: var(--font-ui-small);
+}
+
+.smidig-calendar-events-time,
+.smidig-calendar-events-location {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.smidig-calendar-modal-meta {
+	color: var(--text-muted);
+}
+
+.smidig-calendar-modal-rows {
+	margin-top: var(--size-4-4);
+}
+
+.smidig-calendar-modal-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.smidig-calendar-modal-row:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.smidig-calendar-choice {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--size-4-1);
+}
+
+.smidig-calendar-choice-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	cursor: pointer;
+}
+
+.smidig-calendar-choice-dot {
+	width: var(--size-4-3);
+	height: var(--size-4-3);
+	border-radius: 50%;
 }

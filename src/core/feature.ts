@@ -3,10 +3,29 @@ import {
 	Command,
 	Component,
 	ItemView,
+	Setting,
 	SettingDefinition,
+	SettingDefinitionRender,
+	SettingGroup,
 	WorkspaceLeaf,
 } from 'obsidian';
 import type SmidigPlugin from '../main';
+
+/** Reads and writes one feature's settings, for rows that draw themselves. */
+export interface FeatureSettingsApi {
+	get(key: string): unknown;
+	set(key: string, value: unknown): Promise<void>;
+}
+
+/** A setting row that draws itself, and gets access to the feature's settings. */
+export interface FeatureRenderSetting
+	extends Omit<SettingDefinitionRender, 'render'> {
+	render(
+		setting: Setting,
+		group: SettingGroup,
+		api: FeatureSettingsApi,
+	): void | (() => void);
+}
 
 /** What a feature receives when it is switched on. */
 export interface FeatureContext<S extends object = Record<string, never>> {
@@ -36,7 +55,7 @@ export interface FeatureDefinition {
 	 * feature. Declared here, not on the instance, so Obsidian's settings
 	 * search can index them even while the feature is off.
 	 */
-	settings?: SettingDefinition[];
+	settings?: (SettingDefinition | FeatureRenderSetting)[];
 	create(ctx: FeatureContext<never>): Feature;
 }
 
@@ -47,7 +66,10 @@ export function defineFeature<S extends object = Record<string, never>>(def: {
 	description: string;
 	defaultEnabled?: boolean;
 	defaultSettings?: S;
-	settings?: SettingDefinition<Extract<keyof S, string>>[];
+	settings?: (
+		| SettingDefinition<Extract<keyof S, string>>
+		| FeatureRenderSetting
+	)[];
 	create(ctx: FeatureContext<S>): Feature<S>;
 }): FeatureDefinition {
 	return def as unknown as FeatureDefinition;

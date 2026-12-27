@@ -1,11 +1,14 @@
 import { Platform } from 'obsidian';
 import { defineFeature, Feature } from '../../core/feature';
+import { renderCalendarChoice } from './calendar-choice';
 import type { FirstDay } from './month';
 import { CalendarView, VIEW_TYPE } from './view';
 
 interface CalendarSettings {
 	firstDay: FirstDay;
 	showWeekNumbers: boolean;
+	/** Ids of calendars switched off. New calendars are on. */
+	hiddenCalendars: string[];
 }
 
 class CalendarFeature extends Feature<CalendarSettings> {
@@ -18,6 +21,7 @@ class CalendarFeature extends Feature<CalendarSettings> {
 			(leaf) => new CalendarView(leaf, {
 					firstDay: () => this.settings.firstDay,
 					showWeekNumbers: () => this.settings.showWeekNumbers,
+					hiddenCalendars: () => this.settings.hiddenCalendars,
 				}),
 		);
 		this.addRibbonIcon('calendar-days', 'Open calendar', () => void this.reveal());
@@ -30,7 +34,7 @@ class CalendarFeature extends Feature<CalendarSettings> {
 
 	onSettingsChange() {
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) {
-			if (leaf.view instanceof CalendarView) leaf.view.render();
+			if (leaf.view instanceof CalendarView) leaf.view.refresh();
 		}
 	}
 
@@ -49,7 +53,11 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 	name: 'Calendar view',
 	description:
 		'A month calendar in the sidebar that opens and creates your daily notes. macOS only.',
-	defaultSettings: { firstDay: 'locale', showWeekNumbers: false },
+	defaultSettings: {
+		firstDay: 'locale',
+		showWeekNumbers: false,
+		hiddenCalendars: [],
+	},
 	settings: [
 		{
 			name: 'First day of the week',
@@ -69,6 +77,11 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 			name: 'Show week numbers',
 			desc: 'Adds a column with the ISO week number to the left of each week.',
 			control: { type: 'toggle', key: 'showWeekNumbers' },
+		},
+		{
+			name: 'Calendars',
+			desc: 'Choose which calendars to show. New calendars are shown automatically.',
+			render: (setting, _group, api) => renderCalendarChoice(setting.controlEl, api),
 		},
 	],
 	create: (ctx) => new CalendarFeature(ctx),

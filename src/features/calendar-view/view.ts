@@ -5,6 +5,7 @@ import {
 	getDailyNoteConfig,
 	getOrCreateDailyNote,
 } from './daily-notes';
+import { EventsPanel } from './events-panel';
 import { firstDayNumber, FirstDay, Moment, monthGrid, weekdayNames } from './month';
 
 export const VIEW_TYPE = 'smidig-calendar';
@@ -14,11 +15,14 @@ const CLS = 'smidig-calendar';
 export interface CalendarHost {
 	firstDay(): FirstDay;
 	showWeekNumbers(): boolean;
+	hiddenCalendars(): string[];
 }
 
 export class CalendarView extends ItemView {
 	private month: Moment = moment().startOf('month');
 	private selected: Moment | null = null;
+	private calendarEl!: HTMLElement;
+	private panel!: EventsPanel;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -41,6 +45,12 @@ export class CalendarView extends ItemView {
 
 	onOpen(): Promise<void> {
 		this.contentEl.addClass(CLS);
+		this.calendarEl = this.contentEl.createDiv();
+		this.panel = new EventsPanel(
+			this.app,
+			this.contentEl.createDiv(),
+			() => this.host.hiddenCalendars(),
+		);
 
 		const redraw = () => this.render();
 		this.registerEvent(this.app.vault.on('create', redraw));
@@ -51,6 +61,11 @@ export class CalendarView extends ItemView {
 		);
 		this.follow(this.app.workspace.getActiveFile());
 		this.render();
+		if (!this.selected) void this.panel.load(moment());
+		// Events change outside Obsidian, so look again now and then.
+		this.registerInterval(
+			window.setInterval(() => void this.panel.load(), 5 * 60 * 1000),
+		);
 		return Promise.resolve();
 	}
 
@@ -58,15 +73,27 @@ export class CalendarView extends ItemView {
 	private follow(file: TFile | null): void {
 		const config = getDailyNoteConfig(this.app);
 		const date = file && config ? dateOfNote(config, file) : null;
-		if (!date) return;
+		if (!date || this.selected?.isSame(date, 'day')) return;
+		this.select(date);
+	}
+
+	/** Selects a day: highlights it, shows its month and loads its events. */
+	private select(date: Moment): void {
 		this.selected = date;
 		this.month = date.clone().startOf('month');
 		this.render();
+		void this.panel?.load(date);
 	}
 
-	/** Redraws the calendar, for example after a setting changed. */
+	/** Redraws the calendar and the events, after a setting changed. */
+	refresh(): void {
+		this.render();
+		void this.panel.load();
+	}
+
+	/** Redraws the month. */
 	render(): void {
-		const { contentEl } = this;
+		const contentEl = this.calendarEl;
 		contentEl.empty();
 
 		const config = getDailyNoteConfig(this.app);
@@ -82,10 +109,10 @@ export class CalendarView extends ItemView {
 		this.navButton(nav, 'chevron-left', 'Previous month', () =>
 			this.go(this.month.clone().subtract(1, 'month')),
 		);
-		this.navButton(nav, 'locate-fixed', 'Today', () => {
-			this.selected = today;
-			this.go(today.clone().startOf('month'));
-		});
+		// Like the arrows, this only moves the calendar. The selection stays with the open note.
+		this.navButton(nav, 'locate-fixed', 'This month', () =>
+			this.go(today.clone().startOf('month')),
+		);
 		this.navButton(nav, 'chevron-right', 'Next month', () =>
 			this.go(this.month.clone().add(1, 'month')),
 		);
@@ -145,8 +172,7 @@ export class CalendarView extends ItemView {
 			new Notice('Turn on the core Daily notes plugin to use the calendar.');
 			return;
 		}
-		this.selected = date;
-		this.render();
+		this.select(date);
 		try {
 			const file = await getOrCreateDailyNote(this.app, date);
 			if (!file) return;
