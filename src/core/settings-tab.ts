@@ -11,9 +11,11 @@ const ENABLED = 'enabled';
 const SETTINGS_PREFIX = 'settings.';
 
 /**
- * Declarative settings: one toggle per feature, followed by the feature's own
- * rows while it is on. Control keys are `<feature id>.enabled` and
- * `<feature id>.settings.<name>`; feature ids never contain a dot.
+ * Declarative settings. A toggle-only feature is one toggle on the main page.
+ * A feature with settings is a link to a subpage that holds its toggle and
+ * rows, and the link shows whether the feature is on. Control keys are
+ * `<feature id>.enabled` and `<feature id>.settings.<name>`; feature ids never
+ * contain a dot.
  */
 export class SmidigSettingTab extends PluginSettingTab {
 	constructor(
@@ -28,15 +30,28 @@ export class SmidigSettingTab extends PluginSettingTab {
 		const items: SettingGroupItem[] = [];
 
 		for (const def of features.definitions) {
-			items.push({
-				name: def.name,
+			const toggle: SettingDefinition = {
+				name: def.settings?.length
+					? `Enable ${def.name.toLowerCase()}`
+					: def.name,
 				desc: def.description,
 				control: { type: 'toggle', key: `${def.id}.${ENABLED}` },
-			});
+			};
 
-			for (const item of def.settings ?? []) {
-				items.push(this.scope(def.id, item));
+			if (!def.settings?.length) {
+				items.push(toggle);
+				continue;
 			}
+
+			// A feature with settings gets a subpage holding its toggle and rows,
+			// which keeps the main page short.
+			items.push({
+				type: 'page',
+				name: def.name,
+				desc: def.description,
+				displayValue: () => (features.isEnabled(def.id) ? 'On' : 'Off'),
+				items: [toggle, ...def.settings.map((item) => this.scope(def.id, item))],
+			});
 		}
 
 		return [{ type: 'group', heading: 'Features', items }];

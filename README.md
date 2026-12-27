@@ -36,6 +36,18 @@ Build loop:
 
 Plugin settings are saved to `data.json` in the repo root because of the symlink. It is gitignored.
 
+## Releasing
+
+From `main`, with a clean working tree:
+
+```
+npm run release -- minor      # or patch, major, or an exact version like 0.2.0
+```
+
+The script checks that you are on an up-to-date `main`, runs the build and lint, bumps the version in `package.json`, `manifest.json` and `versions.json`, commits, tags (no `v` prefix), asks for confirmation and pushes. Add `--dry-run` to only run the checks, or `--yes` to skip the question. For the very first release, when the current version has no tag yet, it only creates the tag.
+
+The tag starts the **Release Obsidian plugin** workflow, which builds the plugin and creates a **draft** release. Publish that draft on GitHub to make it available to Obsidian and BRAT.
+
 ## First time developing plugins?
 
 Quick starting guide for new plugin devs:
