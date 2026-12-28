@@ -127,6 +127,9 @@ npm run build
 
 ## Testing
 
+- **Unit tests:** logic that doesn't need Obsidian (parsing, text building, date and setting rules) has tests next to it in `*.test.ts` files. Run `npm test`, or `npm test -- query` for the files whose path contains "query". They use Node's built-in test runner, and `scripts/test.mjs` bundles them with esbuild. `obsidian` is replaced by `scripts/obsidian-stub.mjs`, which has only the few helpers the tested code uses. Add to the stub when a tested module needs another one. CI runs the tests.
+- Keep Obsidian-free logic in its own module so it can be tested, as `query.ts` and `insert.ts` are. Views, settings rows and anything that needs a live `App` are checked by hand in Obsidian.
+- When you fix a bug in tested logic, add a test that fails without the fix.
 - Manual install for testing: copy `main.js`, `manifest.json`, `styles.css` (if any) to:
     ```
     <Vault>/.obsidian/plugins/<plugin-id>/

@@ -30,4 +30,9 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	{
+		// node:test's describe and it return promises that are not meant to be awaited.
+		files: ['**/*.test.ts'],
+		rules: { '@typescript-eslint/no-floating-promises': 'off' },
+	},
 );

@@ -32,7 +32,9 @@ Build loop:
 
 1. Run `npm run dev`. esbuild rebuilds `main.js` at the repo root on every save, with inline sourcemaps.
 2. Edit files under `src/`. Hot Reload reloads the plugin in the vault after each rebuild. If it doesn't, add an empty `.hotreload` file to the repo root.
-3. Before pushing, run `npm run build` (type check and production bundle) and `npm run lint`.
+3. Before pushing, run `npm run build` (type check and production bundle), `npm run lint` and `npm test`.
+
+`npm test` runs the unit tests, which are the `*.test.ts` files next to the code. They cover the logic that doesn't need Obsidian. Everything that does is checked by hand in the test vault.
 
 Plugin settings are saved to `data.json` in the repo root because of the symlink. It is gitignored.
 
