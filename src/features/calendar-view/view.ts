@@ -5,17 +5,16 @@ import {
 	getDailyNoteConfig,
 	getOrCreateDailyNote,
 } from './daily-notes';
-import { EventsPanel } from './events-panel';
+import { EventsPanel, PanelHost } from './events-panel';
 import { firstDayNumber, FirstDay, Moment, monthGrid, weekdayNames } from './month';
 
 export const VIEW_TYPE = 'smidig-calendar';
 const CLS = 'smidig-calendar';
 
 /** What the view needs from its feature. */
-export interface CalendarHost {
+export interface CalendarHost extends PanelHost {
 	firstDay(): FirstDay;
 	showWeekNumbers(): boolean;
-	hiddenCalendars(): string[];
 }
 
 export class CalendarView extends ItemView {
@@ -49,7 +48,7 @@ export class CalendarView extends ItemView {
 		this.panel = new EventsPanel(
 			this.app,
 			this.contentEl.createDiv(),
-			() => this.host.hiddenCalendars(),
+			this.host,
 		);
 
 		const redraw = () => this.render();

@@ -255,3 +255,20 @@ If your plugin does not need CSS, delete this file.
 	height: var(--size-4-3);
 	border-radius: 50%;
 }
+
+.smidig-calendar-events-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-calendar-events-header .smidig-calendar-events-day {
+	margin-bottom: 0;
+}
+
+.smidig-calendar-modal-actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: var(--size-4-4);
+}

@@ -1,4 +1,4 @@
-import { App, Modal, moment, setIcon } from 'obsidian';
+import { App, ButtonComponent, Modal, moment, setIcon } from 'obsidian';
 import type { CalendarEvent } from './eventkit';
 import { findMeetingLink } from './meeting-link';
 
@@ -13,6 +13,7 @@ export class EventModal extends Modal {
 	constructor(
 		app: App,
 		private readonly event: CalendarEvent,
+		private readonly onCreateNote: () => void,
 	) {
 		super(app);
 	}
@@ -48,6 +49,14 @@ export class EventModal extends Modal {
 				`ical://ekevent/${encodeURIComponent(event.id)}?method=show&options=more`,
 			),
 		);
+
+		new ButtonComponent(contentEl.createDiv({ cls: 'smidig-calendar-modal-actions' }))
+			.setButtonText('Create event note')
+			.setCta()
+			.onClick(() => {
+				this.onCreateNote();
+				this.close();
+			});
 	}
 
 	private row(

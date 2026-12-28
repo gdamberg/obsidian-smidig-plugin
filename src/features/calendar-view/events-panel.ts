@@ -1,9 +1,17 @@
-import type { App } from 'obsidian';
+import { moment, setIcon, type App } from 'obsidian';
 import { EventModal, timeText } from './event-modal';
 import { CalendarEvent, calendarColor, readEvents } from './eventkit';
 import type { Moment } from './month';
 
 const CLS = 'smidig-calendar-events';
+
+/** What the panel needs from its feature. */
+export interface PanelHost {
+	/** Ids of the calendars the user switched off. */
+	hiddenCalendars(): string[];
+	/** Writes events into the daily note for `day`. */
+	addEvents(events: CalendarEvent[], day: Moment): Promise<void>;
+}
 
 /** The selected day's events, shown below the month. */
 export class EventsPanel {
@@ -14,8 +22,7 @@ export class EventsPanel {
 	constructor(
 		private readonly app: App,
 		private readonly el: HTMLElement,
-		/** Ids of the calendars the user switched off. */
-		private readonly hidden: () => string[],
+		private readonly host: PanelHost,
 	) {
 		el.addClass(CLS);
 	}
@@ -29,22 +36,14 @@ export class EventsPanel {
 
 		const start = shown.clone().startOf('day');
 		const end = shown.clone().add(1, 'day').startOf('day');
-		this.el.empty();
-		this.el.createDiv({
-			cls: `${CLS}-day`,
-			text: shown.format('dddd D MMMM'),
-		});
+		this.header(shown);
 		this.el.createDiv({ cls: `${CLS}-note`, text: 'Loading events…' });
 
 		const result = await readEvents(start.toDate(), end.toDate());
 		if (run !== this.run) return;
 
-		this.el.empty();
-		this.el.createDiv({
-			cls: `${CLS}-day`,
-			text: shown.format('dddd D MMMM'),
-		});
 		if (!result.ok) {
+			this.header(shown);
 			this.el.createDiv({
 				cls: `${CLS}-note`,
 				text:
@@ -54,10 +53,25 @@ export class EventsPanel {
 			});
 			return;
 		}
-		const hidden = new Set(this.hidden());
-		this.renderEvents(
-			result.events.filter((e) => !hidden.has(e.calendar.id)),
-		);
+		const hidden = new Set(this.host.hiddenCalendars());
+		const events = result.events.filter((e) => !hidden.has(e.calendar.id));
+		this.header(shown, events);
+		this.renderEvents(events);
+	}
+
+	/** Clears the panel and writes the day heading. With events, also the button that adds them all to the note. */
+	private header(day: Moment, events: CalendarEvent[] = []): void {
+		this.el.empty();
+		const row = this.el.createDiv({ cls: `${CLS}-header` });
+		row.createDiv({ cls: `${CLS}-day`, text: day.format('dddd D MMMM') });
+		if (events.length === 0) return;
+
+		const button = row.createDiv({
+			cls: 'clickable-icon',
+			attr: { 'aria-label': 'Add these events to the daily note' },
+		});
+		setIcon(button, 'calendar-plus');
+		button.onClickEvent(() => void this.host.addEvents(events, day));
 	}
 
 	private renderEvents(events: CalendarEvent[]): void {
@@ -79,7 +93,12 @@ export class EventsPanel {
 			if (event.location) {
 				text.createDiv({ cls: `${CLS}-location`, text: event.location });
 			}
-			row.onClickEvent(() => new EventModal(this.app, event).open());
+			row.onClickEvent(() =>
+				new EventModal(this.app, event, () =>
+					// The note for the day the event starts.
+					void this.host.addEvents([event], moment.unix(event.start)),
+				).open(),
+			);
 		}
 	}
 }
