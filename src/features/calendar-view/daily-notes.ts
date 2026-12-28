@@ -50,7 +50,9 @@ export function findDailyNote(
 
 /** The date a daily note is for, or null if the file isn't one. */
 export function dateOfNote(config: DailyNoteConfig, file: TFile): Moment | null {
-	const prefix = config.folder ? normalizePath(config.folder) + '/' : '';
+	// A folder of "/" means the vault root.
+	const folder = config.folder.replace(/^\/+|\/+$/g, '');
+	const prefix = folder ? normalizePath(folder) + '/' : '';
 	if (file.extension !== 'md' || !file.path.startsWith(prefix)) return null;
 	const name = file.path.slice(prefix.length, -'.md'.length);
 	const date = moment(name, config.format, true);

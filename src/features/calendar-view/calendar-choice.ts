@@ -1,3 +1,4 @@
+import { Platform } from 'obsidian';
 import type { FeatureSettingsApi } from '../../core/feature';
 import { calendarColor, readCalendars } from './eventkit';
 
@@ -9,6 +10,10 @@ export function renderCalendarChoice(
 	api: FeatureSettingsApi,
 ): void {
 	const list = el.createDiv({ cls: CLS });
+	if (!Platform.isMacOS) {
+		list.setText('Calendars can only be read on macOS.');
+		return;
+	}
 	list.setText('Loading calendars…');
 
 	void readCalendars().then((result) => {

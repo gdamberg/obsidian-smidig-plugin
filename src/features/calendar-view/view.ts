@@ -20,6 +20,7 @@ export interface CalendarHost extends PanelHost {
 export class CalendarView extends ItemView {
 	private month: Moment = moment().startOf('month');
 	private selected: Moment | null = null;
+	private renderedDay = '';
 	private calendarEl!: HTMLElement;
 	private panel!: EventsPanel;
 
@@ -63,7 +64,13 @@ export class CalendarView extends ItemView {
 		if (!this.selected) void this.panel.load(moment());
 		// Events change outside Obsidian, so look again now and then.
 		this.registerInterval(
-			window.setInterval(() => void this.panel.load(), 5 * 60 * 1000),
+			window.setInterval(() => void this.panel.reload(), 5 * 60 * 1000),
+		);
+		// After midnight the highlighted "today" is out of date.
+		this.registerInterval(
+			window.setInterval(() => {
+				if (this.renderedDay !== moment().format('YYYY-MM-DD')) this.render();
+			}, 60 * 1000),
 		);
 		return Promise.resolve();
 	}
@@ -87,7 +94,7 @@ export class CalendarView extends ItemView {
 	/** Redraws the calendar and the events, after a setting changed. */
 	refresh(): void {
 		this.render();
-		void this.panel.load();
+		void this.panel.reload();
 	}
 
 	/** Redraws the month. */
@@ -98,6 +105,7 @@ export class CalendarView extends ItemView {
 		const config = getDailyNoteConfig(this.app);
 		const firstDay = firstDayNumber(this.host.firstDay());
 		const today = moment();
+		this.renderedDay = today.format('YYYY-MM-DD');
 
 		const header = contentEl.createDiv({ cls: `${CLS}-header` });
 		header.createDiv({

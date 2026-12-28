@@ -25,6 +25,12 @@ function inOrder(events: CalendarEvent[], byTime: boolean): CalendarEvent[] {
 	);
 }
 
+/** An event that started before `day` is, for that day, an all-day entry. */
+function forDay(event: CalendarEvent, day: Moment): CalendarEvent {
+	const startedEarlier = event.start < day.clone().startOf('day').unix();
+	return startedEarlier ? { ...event, allDay: true } : event;
+}
+
 /**
  * Writes `events` into the daily note for `day`, creating the note if needed,
  * and says what happened. Events already in the note can be skipped.
@@ -48,15 +54,18 @@ export async function addEvents(
 		placement: settings.placement,
 		orderByTime: settings.orderByTime,
 	};
+	const dayEvents = events.map((e) => forDay(e, day));
 	let added = 0;
 	let skipped = 0;
 
 	try {
 		await app.vault.process(file, (text) => {
-			for (const event of inOrder(events, settings.orderByTime)) {
+			for (const event of inOrder(dayEvents, settings.orderByTime)) {
 				const entry: Entry = renderEntry(event, settings);
 				const firstLine = entry.text.split('\n')[0]?.trim() ?? '';
-				if (settings.skipExisting && firstLine && text.includes(firstLine)) {
+				// Whole lines, so "### 10:00 Standup" is not found in "### 10:00 Standup weekly".
+				const there = text.split('\n').some((l) => l.trim() === firstLine);
+				if (settings.skipExisting && firstLine && there) {
 					skipped++;
 					continue;
 				}

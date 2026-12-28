@@ -1,4 +1,4 @@
-import { moment, setIcon, type App } from 'obsidian';
+import { setIcon, type App } from 'obsidian';
 import { EventModal, timeText } from './event-modal';
 import { CalendarEvent, calendarColor, readEvents } from './eventkit';
 import type { Moment } from './month';
@@ -27,8 +27,13 @@ export class EventsPanel {
 		el.addClass(CLS);
 	}
 
+	/** Looks again at the current day, without blanking the list while it waits. */
+	reload(): Promise<void> {
+		return this.load(undefined, true);
+	}
+
 	/** Shows `day`, or reloads the current day when none is given. */
-	async load(day?: Moment): Promise<void> {
+	async load(day?: Moment, keepShown = false): Promise<void> {
 		if (day) this.day = day.clone();
 		const shown = this.day;
 		if (!shown) return;
@@ -36,8 +41,10 @@ export class EventsPanel {
 
 		const start = shown.clone().startOf('day');
 		const end = shown.clone().add(1, 'day').startOf('day');
-		this.header(shown);
-		this.el.createDiv({ cls: `${CLS}-note`, text: 'Loading events…' });
+		if (!keepShown) {
+			this.header(shown);
+			this.el.createDiv({ cls: `${CLS}-note`, text: 'Loading events…' });
+		}
 
 		const result = await readEvents(start.toDate(), end.toDate());
 		if (run !== this.run) return;
@@ -56,7 +63,7 @@ export class EventsPanel {
 		const hidden = new Set(this.host.hiddenCalendars());
 		const events = result.events.filter((e) => !hidden.has(e.calendar.id));
 		this.header(shown, events);
-		this.renderEvents(events);
+		this.renderEvents(events, shown);
 	}
 
 	/** Clears the panel and writes the day heading. With events, also the button that adds them all to the note. */
@@ -74,7 +81,7 @@ export class EventsPanel {
 		button.onClickEvent(() => void this.host.addEvents(events, day));
 	}
 
-	private renderEvents(events: CalendarEvent[]): void {
+	private renderEvents(events: CalendarEvent[], shown: Moment): void {
 		if (events.length === 0) {
 			this.el.createDiv({ cls: `${CLS}-note`, text: 'No events.' });
 			return;
@@ -94,9 +101,11 @@ export class EventsPanel {
 				text.createDiv({ cls: `${CLS}-location`, text: event.location });
 			}
 			row.onClickEvent(() =>
-				new EventModal(this.app, event, () =>
-					// The note for the day the event starts.
-					void this.host.addEvents([event], moment.unix(event.start)),
+				new EventModal(
+					this.app,
+					event,
+					// The note for the day being viewed.
+					() => void this.host.addEvents([event], shown),
 				).open(),
 			);
 		}
