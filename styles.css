@@ -80,3 +80,258 @@ If your plugin does not need CSS, delete this file.
 .smidig-linked-references-block > :last-child {
 	margin-bottom: 0;
 }
+
+.smidig-calendar {
+	padding: var(--size-4-3);
+}
+
+.smidig-calendar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-calendar-title {
+	font-weight: var(--font-semibold);
+}
+
+.smidig-calendar-nav {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-1);
+}
+
+.smidig-calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: var(--size-2-1);
+	text-align: center;
+}
+
+.smidig-calendar-grid.has-weeks {
+	grid-template-columns: auto repeat(7, 1fr);
+}
+
+.smidig-calendar-week {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	padding: var(--size-4-1) var(--size-4-2) var(--size-4-2) 0;
+	border-inline-end: var(--border-width) solid var(--background-modifier-border);
+	/* Grow into the grid gap, so the line has no breaks between weeks. */
+	margin-block: calc(var(--size-2-1) / -2);
+	padding-block: calc(var(--size-4-1) + var(--size-2-1) / 2) calc(var(--size-4-2) + var(--size-2-1) / 2);
+}
+
+.smidig-calendar-weekday {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	padding-block: var(--size-2-2);
+}
+
+.smidig-calendar-day {
+	position: relative;
+	padding-block: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+}
+
+.smidig-calendar-day:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.smidig-calendar-day.is-outside {
+	opacity: 0.4;
+}
+
+.smidig-calendar-day.is-weekend {
+	color: var(--text-faint);
+}
+
+.smidig-calendar-day.is-today {
+	color: var(--text-accent);
+	font-weight: var(--font-bold);
+}
+
+.smidig-calendar-day.is-selected {
+	background-color: var(--background-modifier-active-hover);
+}
+
+.smidig-calendar-day.has-note::after {
+	content: '';
+	position: absolute;
+	bottom: var(--size-2-1);
+	left: 50%;
+	width: var(--size-4-3);
+	height: 2px;
+	margin-left: calc(var(--size-4-3) / -2);
+	border-radius: 1px;
+	background-color: currentColor;
+	opacity: 0.6;
+}
+
+.smidig-calendar-events {
+	margin-top: var(--size-4-4);
+	padding-top: var(--size-4-3);
+	border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.smidig-calendar-events-day {
+	font-weight: var(--font-semibold);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-calendar-events-note {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.smidig-calendar-events-event {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-2-3) var(--size-4-1);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.smidig-calendar-events-event:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.smidig-calendar-events-bar {
+	flex: 0 0 var(--size-4-1);
+	border-radius: var(--size-2-1);
+	background-color: var(--text-faint);
+}
+
+.smidig-calendar-events-title {
+	font-size: var(--font-ui-small);
+}
+
+.smidig-calendar-events-time,
+.smidig-calendar-events-location {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.smidig-calendar-modal-meta {
+	color: var(--text-muted);
+}
+
+.smidig-calendar-modal-rows {
+	margin-top: var(--size-4-4);
+}
+
+.smidig-calendar-modal-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.smidig-calendar-modal-row:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+/* The main action: same size as the other rows, in the accent colour. */
+.smidig-calendar-modal-row.is-primary {
+	margin-top: var(--size-4-2);
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.smidig-calendar-modal-row.is-primary:hover {
+	background-color: var(--interactive-accent-hover);
+}
+
+.smidig-calendar-choice {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--size-4-1);
+}
+
+.smidig-calendar-choice-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	cursor: pointer;
+}
+
+.smidig-calendar-choice-dot {
+	width: var(--size-4-3);
+	height: var(--size-4-3);
+	border-radius: 50%;
+}
+
+.smidig-calendar-events-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-calendar-events-buttons {
+	display: flex;
+	align-items: center;
+}
+
+.smidig-calendar-events-refresh.is-loading svg {
+	animation: smidig-spin 1s linear infinite;
+}
+
+@keyframes smidig-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.smidig-calendar-events-header .smidig-calendar-events-day {
+	margin-bottom: 0;
+}
+
+
+/* A setting with a long help text: the text on top at full width, the controls below it. */
+.smidig-setting-wide {
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--size-4-2);
+}
+
+.smidig-setting-wide .setting-item-control {
+	justify-content: flex-start;
+}
+
+.smidig-setting-wide .setting-item-control input[type='text'] {
+	flex: 1;
+}
+
+.smidig-setting-help {
+	margin-top: var(--size-4-3);
+}
+
+.smidig-setting-help ul {
+	margin-block: var(--size-2-2) 0;
+	padding-inline-start: var(--size-4-6);
+}
+
+.smidig-calendar-modal-notes {
+	margin-top: var(--size-4-3);
+	padding: var(--size-4-2) var(--size-4-3);
+	max-height: 12em;
+	overflow-y: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-size: var(--font-ui-small);
+	background-color: var(--background-secondary);
+	border-radius: var(--radius-s);
+	user-select: text;
+}
+
+.smidig-calendar-modal-url {
+	overflow-wrap: anywhere;
+	font-size: var(--font-ui-small);
+}

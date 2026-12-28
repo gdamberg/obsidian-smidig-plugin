@@ -1,4 +1,5 @@
 import type { FeatureDefinition } from '../core/feature';
+import { calendarViewFeature } from './calendar-view';
 import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
 import { togglePropertiesFeature } from './toggle-properties';
@@ -8,4 +9,5 @@ export const FEATURES: FeatureDefinition[] = [
 	lastEditedFeature,
 	linkedReferencesFeature,
 	togglePropertiesFeature,
+	calendarViewFeature,
 ];

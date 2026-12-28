@@ -3,9 +3,19 @@ import {
 	PluginSettingTab,
 	SettingDefinition,
 	SettingDefinitionItem,
+	SettingDefinitionRender,
+	SettingDefinitionGroup,
+	SettingDefinitionPage,
 	SettingGroupItem,
 } from 'obsidian';
 import type SmidigPlugin from '../main';
+import type {
+	FeatureRenderSetting,
+	FeatureSettingItem,
+	FeatureSettingsApi,
+	FeatureSettingsGroup,
+	FeatureSettingsPage,
+} from './feature';
 
 const ENABLED = 'enabled';
 const SETTINGS_PREFIX = 'settings.';
@@ -79,15 +89,49 @@ export class SmidigSettingTab extends PluginSettingTab {
 		}
 	}
 
-	/** Prefixes the control key with the feature and hides the row while it is off. */
-	private scope(id: string, item: SettingDefinition): SettingDefinition {
-		const own = item.visible;
-		const scoped = {
-			...item,
-			visible: () =>
-				this.plugin.features.isEnabled(id) &&
-				(typeof own === 'function' ? own() : (own ?? true)),
-		};
+	/**
+	 * Prefixes control keys with the feature, and hides rows, groups and
+	 * pages while the feature is off.
+	 */
+	private scope(id: string, item: FeatureSettingItem): SettingDefinitionItem {
+		const own = 'visible' in item ? item.visible : undefined;
+		const visible = () =>
+			this.plugin.features.isEnabled(id) &&
+			(typeof own === 'function' ? own() : (own ?? true));
+
+		if (isGroup(item)) {
+			const group: SettingDefinitionGroup = {
+				...item,
+				visible,
+				items: item.items.map((i) => this.scope(id, i) as SettingGroupItem),
+			};
+			return group;
+		}
+		if (isPage(item)) {
+			const page: SettingDefinitionPage = {
+				...item,
+				visible,
+				items: item.items.map((i) => this.scope(id, i)),
+			};
+			return page;
+		}
+
+		if (isRender(item)) {
+			const custom = item;
+			const api: FeatureSettingsApi = {
+				app: this.app,
+				get: (key) => this.plugin.features.getSetting(id, key),
+				set: (key, value) => this.plugin.features.setSetting(id, key, value),
+			};
+			const row: SettingDefinitionRender = {
+				...custom,
+				visible,
+				render: (setting, group) => custom.render(setting, group, api),
+			};
+			return row;
+		}
+
+		const scoped: SettingDefinition = { ...item, visible };
 		if (item.control) {
 			scoped.control = {
 				...item.control,
@@ -96,6 +140,18 @@ export class SmidigSettingTab extends PluginSettingTab {
 		}
 		return scoped;
 	}
+}
+
+function isGroup(item: FeatureSettingItem): item is FeatureSettingsGroup {
+	return 'items' in item && item.type === 'group';
+}
+
+function isPage(item: FeatureSettingItem): item is FeatureSettingsPage {
+	return 'items' in item && item.type === 'page';
+}
+
+function isRender(item: FeatureSettingItem): item is FeatureRenderSetting {
+	return 'render' in item && typeof item.render === 'function';
 }
 
 function splitKey(key: string): { id: string; rest: string } {
