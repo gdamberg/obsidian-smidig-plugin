@@ -335,3 +335,194 @@ If your plugin does not need CSS, delete this file.
 	overflow-wrap: anywhere;
 	font-size: var(--font-ui-small);
 }
+
+/* Note list */
+.smidig-notelist {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+}
+
+.smidig-notelist-bar {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	padding: var(--size-4-2);
+}
+
+.smidig-notelist-search {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+
+.smidig-notelist-search input {
+	width: 100%;
+	padding-inline-end: var(--size-4-8);
+}
+
+.smidig-notelist-search.has-text input {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.smidig-notelist-clear {
+	display: none;
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: var(--size-2-1);
+	margin-block: auto;
+	height: var(--icon-s);
+	width: var(--icon-s);
+	padding: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.smidig-notelist-search.has-text .smidig-notelist-clear {
+	display: flex;
+}
+
+.smidig-notelist-bar .clickable-icon.is-on {
+	color: var(--interactive-accent);
+}
+
+.smidig-notelist-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-3);
+	padding: 0 var(--size-4-2) var(--size-4-2);
+}
+
+.smidig-notelist-chip {
+	height: auto;
+	padding: var(--size-2-1) var(--size-4-2);
+	border-radius: var(--radius-l);
+	box-shadow: none;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	background-color: var(--background-secondary-alt);
+}
+
+.smidig-notelist-chip.is-on {
+	color: var(--text-on-accent);
+	background-color: var(--interactive-accent);
+}
+
+.smidig-notelist-scroller {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.smidig-notelist-spacer {
+	position: relative;
+	height: var(--smidig-notelist-total, 0);
+}
+
+.smidig-notelist-row {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	display: flex;
+	align-items: stretch;
+	gap: var(--size-4-2);
+	box-sizing: border-box;
+	height: var(--smidig-notelist-row);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-bottom: var(--border-width) solid var(--background-modifier-border);
+	transform: translateY(var(--smidig-notelist-y, 0));
+	cursor: pointer;
+}
+
+.smidig-notelist-row:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.smidig-notelist-row.is-active {
+	background-color: var(--background-modifier-active-hover);
+}
+
+.smidig-notelist-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--size-2-1);
+	min-width: 0;
+}
+
+.smidig-notelist-title {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: var(--font-bold);
+}
+
+.smidig-notelist-preview {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	min-height: calc(2 * 1.3em);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.3;
+	color: var(--text-muted);
+}
+
+.smidig-notelist-meta {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	height: var(--size-4-4);
+	margin-top: auto;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.smidig-notelist-meta svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+.smidig-notelist-tags {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: pre;
+	text-overflow: ellipsis;
+}
+
+.smidig-notelist-thumb {
+	flex: none;
+	align-self: center;
+	width: calc(var(--smidig-notelist-row) - 2 * var(--size-4-3));
+	height: calc(var(--smidig-notelist-row) - 2 * var(--size-4-3));
+	object-fit: cover;
+	border-radius: var(--radius-s);
+}
+
+.smidig-notelist-empty {
+	padding: var(--size-4-4);
+	text-align: center;
+	color: var(--text-faint);
+}
+
+.smidig-notelist-filters {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+}
+
+.smidig-notelist-filters-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.smidig-notelist-filters-row input:first-child {
+	width: 30%;
+}
+
+.smidig-notelist-filters-row input:nth-child(2) {
+	flex: 1;
+}
