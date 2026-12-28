@@ -435,6 +435,12 @@ If your plugin does not need CSS, delete this file.
 	cursor: pointer;
 }
 
+.smidig-notelist-scroller:focus-visible,
+.smidig-notelist-row:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+
 .smidig-notelist-row:hover {
 	background-color: var(--background-modifier-hover);
 }
@@ -451,7 +457,27 @@ If your plugin does not need CSS, delete this file.
 	min-width: 0;
 }
 
+.smidig-notelist-title-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	min-width: 0;
+}
+
+.smidig-notelist-bookmark {
+	display: flex;
+	flex: none;
+	color: var(--text-muted);
+}
+
+.smidig-notelist-bookmark svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
 .smidig-notelist-title {
+	flex: 1;
+	min-width: 0;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;

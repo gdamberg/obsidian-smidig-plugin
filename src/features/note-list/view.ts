@@ -11,6 +11,7 @@ import {
 } from 'obsidian';
 import {
 	anyChipOn,
+	bookmarkedPaths,
 	bookmarksPlugin,
 	buildList,
 	Chips,
@@ -33,6 +34,7 @@ export interface PersistedState {
 	chips: Chips;
 	namedOn: string[];
 	filters: NamedFilter[];
+	pinBookmarked: boolean;
 }
 
 export interface NoteListHost {
@@ -53,6 +55,7 @@ const SORTS: { key: SortKey; label: string }[] = [
 export class NoteListView extends ItemView {
 	private search = '';
 	private files: TFile[] = [];
+	private bookmarked = new Set<string>();
 	private readonly rows = new Map<number, HTMLElement>();
 	private readonly previews = new Map<string, { mtime: number; text: string }>();
 	private searchWrap!: HTMLElement;
@@ -119,7 +122,10 @@ export class NoteListView extends ItemView {
 		setIcon(sortButton, 'arrow-up-down');
 		this.chipsEl = root.createDiv({ cls: `${CLS}-chips` });
 		this.chipsEl.hide();
-		this.scroller = root.createDiv({ cls: `${CLS}-scroller` });
+		this.scroller = root.createDiv({
+			cls: `${CLS}-scroller`,
+			attr: { tabindex: '0', role: 'listbox', 'aria-label': 'Notes' },
+		});
 		this.spacer = this.scroller.createDiv({ cls: `${CLS}-spacer` });
 		this.emptyEl = root.createDiv({ cls: `${CLS}-empty`, text: 'No notes.' });
 		this.emptyEl.hide();
@@ -132,8 +138,12 @@ export class NoteListView extends ItemView {
 			if (evt.key === 'Escape' && this.search) {
 				evt.preventDefault();
 				this.clearSearch();
+			} else if (evt.key === 'ArrowDown' && this.files.length > 0) {
+				evt.preventDefault();
+				this.focusRow(this.startIndex());
 			}
 		});
+		this.registerDomEvent(this.scroller, 'keydown', (evt) => this.onListKey(evt));
 		this.registerDomEvent(this.clearButton, 'click', () => {
 			this.clearSearch();
 			this.searchInput.focus();
@@ -183,8 +193,15 @@ export class NoteListView extends ItemView {
 	}
 
 	private get state(): ListState {
-		const { sort, chips, namedOn, filters } = this.host.settings();
-		return { sort, chips, namedOn, named: filters, search: this.search };
+		const { sort, chips, namedOn, filters, pinBookmarked } = this.host.settings();
+		return {
+			sort,
+			chips,
+			namedOn,
+			named: filters,
+			search: this.search,
+			pin: pinBookmarked,
+		};
 	}
 
 	private onSearchChange(): void {
@@ -265,7 +282,12 @@ export class NoteListView extends ItemView {
 	}
 
 	private rebuild(): void {
-		this.files = buildList(this.app, this.state);
+		// Rows are recreated, so remember which note had the focus.
+		const focused = activeDocument.activeElement as HTMLElement | null;
+		const focusedPath =
+			focused && this.spacer.contains(focused) ? focused.dataset.path : undefined;
+		this.bookmarked = bookmarkedPaths(this.app);
+		this.files = buildList(this.app, this.state, this.bookmarked);
 		this.filterButton.toggleClass('is-on', anyChipOn(this.state, this.app));
 		this.spacer.setCssProps({
 			'--smidig-notelist-total': `${this.files.length * ROW_HEIGHT}px`,
@@ -274,7 +296,71 @@ export class NoteListView extends ItemView {
 		this.rows.clear();
 		this.emptyEl.toggle(this.files.length === 0);
 		this.renderWindow();
+		if (focusedPath) {
+			const index = this.files.findIndex((f) => f.path === focusedPath);
+			this.rows.get(index)?.focus({ preventScroll: true });
+		}
 		this.scheduleMidnight();
+	}
+
+	/** Where the arrow keys start: the open note's row, or the first one. */
+	private startIndex(): number {
+		const path = this.app.workspace.getActiveFile()?.path;
+		return Math.max(0, this.files.findIndex((f) => f.path === path));
+	}
+
+	/** Scrolls a row into view if needed, draws it, and gives it the focus. */
+	private focusRow(index: number): void {
+		if (this.files.length === 0) return;
+		const target = Math.min(Math.max(index, 0), this.files.length - 1);
+		const top = target * ROW_HEIGHT;
+		const { scrollTop, clientHeight } = this.scroller;
+		if (top < scrollTop) this.scroller.scrollTop = top;
+		else if (top + ROW_HEIGHT > scrollTop + clientHeight) {
+			this.scroller.scrollTop = top + ROW_HEIGHT - clientHeight;
+		}
+		this.renderWindow();
+		this.rows.get(target)?.focus({ preventScroll: true });
+	}
+
+	/** Up, down, page and home/end keys move between rows. */
+	private onListKey(evt: KeyboardEvent): void {
+		if (evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) return;
+		// Key events come from elements, never from the window or a text node.
+		const row = (evt.target as HTMLElement | null)?.closest<HTMLElement>(`.${CLS}-row`);
+		const current = row?.dataset.index ? Number(row.dataset.index) : -1;
+		const page = Math.max(1, Math.floor(this.scroller.clientHeight / ROW_HEIGHT) - 1);
+		let next: number;
+		switch (evt.key) {
+			case 'ArrowDown':
+				next = current < 0 ? this.startIndex() : current + 1;
+				break;
+			case 'ArrowUp':
+				next = current < 0 ? this.startIndex() : current - 1;
+				break;
+			case 'PageDown':
+				next = current < 0 ? this.startIndex() : current + page;
+				break;
+			case 'PageUp':
+				next = current < 0 ? this.startIndex() : current - page;
+				break;
+			case 'Home':
+				next = 0;
+				break;
+			case 'End':
+				next = this.files.length - 1;
+				break;
+			default:
+				return;
+		}
+		evt.preventDefault();
+		this.focusRow(next);
+	}
+
+	/** Puts the cursor in the search box, with the text selected. */
+	focusSearch(): void {
+		this.searchInput.focus();
+		this.searchInput.select();
 	}
 
 	/** Creates the rows in view, and drops those that scrolled away. */
@@ -300,14 +386,24 @@ export class NoteListView extends ItemView {
 	private createRow(file: TFile, index: number): HTMLElement {
 		const row = this.spacer.createDiv({
 			cls: `${CLS}-row`,
-			attr: { tabindex: '0', role: 'button' },
+			attr: { tabindex: '-1', role: 'option' },
 		});
 		row.setCssProps({ '--smidig-notelist-y': `${index * ROW_HEIGHT}px` });
 		row.toggleClass('is-active', this.app.workspace.getActiveFile() === file);
 		row.dataset.path = file.path;
+		row.dataset.index = String(index);
+		row.ariaSelected = String(this.app.workspace.getActiveFile() === file);
 
 		const text = row.createDiv({ cls: `${CLS}-text` });
-		text.createDiv({ cls: `${CLS}-title`, text: file.basename });
+		const titleRow = text.createDiv({ cls: `${CLS}-title-row` });
+		titleRow.createDiv({ cls: `${CLS}-title`, text: file.basename });
+		if (this.bookmarked.has(file.path)) {
+			const mark = titleRow.createSpan({
+				cls: `${CLS}-bookmark`,
+				attr: { 'aria-label': 'Bookmarked' },
+			});
+			setIcon(mark, 'bookmark');
+		}
 		const preview = text.createDiv({ cls: `${CLS}-preview` });
 		const meta = text.createDiv({ cls: `${CLS}-meta` });
 		const tags = tagsOf(this.app, file);
@@ -332,6 +428,15 @@ export class NoteListView extends ItemView {
 		const open = (evt: MouseEvent | KeyboardEvent) =>
 			void this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(file);
 		row.addEventListener('click', open);
+		row.addEventListener('contextmenu', (evt) => {
+			evt.preventDefault();
+			// Obsidian and other plugins fill the menu, as for a file in the
+			// file explorer: open in a new tab, to the right or in a new window,
+			// rename, move, bookmark, reveal in Finder, delete and so on.
+			const menu = new Menu();
+			this.app.workspace.trigger('file-menu', menu, file, VIEW_TYPE, this.leaf);
+			menu.showAtMouseEvent(evt);
+		});
 		row.addEventListener('keydown', (evt) => {
 			if (evt.key === 'Enter') open(evt);
 		});
@@ -349,7 +454,9 @@ export class NoteListView extends ItemView {
 	private markActive(): void {
 		const path = this.app.workspace.getActiveFile()?.path;
 		for (const row of this.rows.values()) {
-			row.toggleClass('is-active', row.dataset.path === path);
+			const active = row.dataset.path === path;
+			row.toggleClass('is-active', active);
+			row.ariaSelected = String(active);
 		}
 	}
 

@@ -9,6 +9,8 @@ interface NoteListSettings {
 	/** Ids of the named filters that are on. */
 	namedOn: string[];
 	filters: NamedFilter[];
+	/** List notes in your bookmarks first. */
+	pinBookmarked: boolean;
 }
 
 class NoteListFeature extends Feature<NoteListSettings> {
@@ -27,6 +29,11 @@ class NoteListFeature extends Feature<NoteListSettings> {
 			name: 'Open note list',
 			callback: () => void this.reveal(),
 		});
+		this.addCommand({
+			id: 'search-note-list',
+			name: 'Search the note list',
+			callback: () => void this.reveal().then((view) => view?.focusSearch()),
+		});
 	}
 
 	onSettingsChange() {
@@ -36,14 +43,15 @@ class NoteListFeature extends Feature<NoteListSettings> {
 	}
 
 	/** Opens the list in the left sidebar, or focuses it if it is already open. */
-	private async reveal(): Promise<void> {
+	private async reveal(): Promise<NoteListView | null> {
 		const { workspace } = this.app;
 		const leaf =
 			workspace.getLeavesOfType(VIEW_TYPE)[0] ?? workspace.getLeftLeaf(false);
-		if (!leaf) return;
+		if (!leaf) return null;
 		await leaf.setViewState({ type: VIEW_TYPE, active: true });
 		await workspace.revealLeaf(leaf);
 		workspace.setActiveLeaf(leaf, { focus: true });
+		return leaf.view instanceof NoteListView ? leaf.view : null;
 	}
 }
 
@@ -57,8 +65,20 @@ export const noteListFeature = defineFeature<NoteListSettings>({
 		chips: { today: false, week: false, bookmarked: false, todo: false, hideDaily: false },
 		namedOn: [],
 		filters: [],
+		pinBookmarked: true,
 	},
 	settings: [
+		{
+			type: 'group',
+			heading: 'List',
+			items: [
+				{
+					name: 'Pin bookmarked notes to the top',
+					desc: 'Notes in your bookmarks are listed first, in the chosen order, and marked with a bookmark icon. They still have to match the search and the chips. Needs the Bookmarks core plugin.',
+					control: { type: 'toggle', key: 'pinBookmarked' },
+				},
+			],
+		},
 		{
 			type: 'group',
 			heading: 'Filters',

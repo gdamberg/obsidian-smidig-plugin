@@ -32,6 +32,8 @@ export interface ListState {
 	/** Ids of the named filters that are on. */
 	namedOn: string[];
 	named: NamedFilter[];
+	/** List bookmarked notes first. */
+	pin: boolean;
 }
 
 interface Internals {
@@ -53,6 +55,15 @@ export interface Bookmarks {
 
 export function bookmarksPlugin(app: App): Bookmarks | null {
 	return corePlugin<Bookmarks>(app, 'bookmarks');
+}
+
+/** Paths of the notes in your bookmarks, including those in groups. Empty while the plugin is off. */
+export function bookmarkedPaths(app: App): Set<string> {
+	const paths = new Set<string>();
+	for (const item of bookmarksPlugin(app)?.getBookmarks?.() ?? []) {
+		if (item.type === 'file' && item.path) paths.add(item.path);
+	}
+	return paths;
 }
 
 interface DailyNotes {
@@ -138,16 +149,14 @@ export function anyChipOn(state: ListState, app: App): boolean {
 }
 
 /** The notes to list, filtered and sorted. */
-export function buildList(app: App, state: ListState): TFile[] {
+export function buildList(
+	app: App,
+	state: ListState,
+	bookmarked: Set<string>,
+): TFile[] {
 	const { chips } = state;
 	const excluded = excludedMatchers(app);
 	const bookmarks = bookmarksPlugin(app);
-	const bookmarked = new Set<string>();
-	if (chips.bookmarked && bookmarks) {
-		for (const item of bookmarks.getBookmarks?.() ?? []) {
-			if (item.type === 'file' && item.path) bookmarked.add(item.path);
-		}
-	}
 	const isDaily =
 		chips.hideDaily && dailyNotesEnabled(app) ? dailyNoteTest(app) : null;
 	const since = chips.today
@@ -183,5 +192,11 @@ export function buildList(app: App, state: ListState): TFile[] {
 		};
 		return queries.every((q) => matchesQuery(note, q));
 	});
-	return files.sort(compare(state.sort));
+	files.sort(compare(state.sort));
+	if (!state.pin || bookmarked.size === 0) return files;
+	// Bookmarked notes first. Each half keeps the chosen order.
+	return [
+		...files.filter((f) => bookmarked.has(f.path)),
+		...files.filter((f) => !bookmarked.has(f.path)),
+	];
 }
