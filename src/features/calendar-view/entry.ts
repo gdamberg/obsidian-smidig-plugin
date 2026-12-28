@@ -1,6 +1,7 @@
 import { moment } from 'obsidian';
 import type { CalendarEvent } from './eventkit';
 import { findMeetingLink } from './meeting-link';
+import { plainNotes } from './notes-text';
 
 /** What the user can change about how an event is written into a note. */
 export interface EntryOptions {
@@ -15,6 +16,8 @@ export const DEFAULT_TEMPLATE = [
 	'### {{time}} {{title}}',
 	'- Attendees: {{attendees}}',
 	'- Location: {{location}}',
+	'- URL: {{url}}',
+	'- Notes: {{notes}}',
 ].join('\n');
 
 export interface Entry {
@@ -47,7 +50,21 @@ function values(event: CalendarEvent, options: EntryOptions): Record<string, str
 		// A location that is only the meeting link would repeat {{meeting-link}}.
 		location: event.location && event.location !== meeting?.url ? event.location : '',
 		'meeting-link': meeting ? `[${meeting.label}](${meeting.url})` : '',
+		url: event.url ?? '',
+		notes: event.notes ? plainNotes(event.notes) : '',
 	};
+}
+
+/**
+ * A value with several lines, such as the notes, would break out of a bullet.
+ * Indent its later lines so they stay under the line they came from.
+ */
+function indentContinuation(text: string, templateLine: string): string {
+	const [first, ...rest] = text.split('\n');
+	if (rest.length === 0) return text;
+	const bullet = /^(\s*)(?:[-*+]|\d+\.)\s+/.exec(templateLine);
+	const indent = bullet ? ' '.repeat(bullet[0].length) : (/^\s*/.exec(templateLine)?.[0] ?? '');
+	return [first, ...rest.map((l) => (l.trim() ? indent + l : ''))].join('\n');
 }
 
 /**
@@ -62,7 +79,8 @@ export function renderEntry(event: CalendarEvent, options: EntryOptions): Entry 
 	for (const line of (options.template.trim() || DEFAULT_TEMPLATE).split('\n')) {
 		const names = [...line.matchAll(placeholder)].map((m) => m[1] ?? '');
 		if (names.length > 0 && names.every((n) => n in filled && !filled[n])) continue;
-		lines.push(line.replace(placeholder, (all, name: string) => filled[name] ?? all));
+		const text = line.replace(placeholder, (all, name: string) => filled[name] ?? all);
+		lines.push(indentContinuation(text, line));
 	}
 
 	const start = moment.unix(event.start);

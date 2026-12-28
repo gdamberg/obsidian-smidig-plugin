@@ -13,6 +13,7 @@ import type SmidigPlugin from '../main';
 
 /** Reads and writes one feature's settings, for rows that draw themselves. */
 export interface FeatureSettingsApi {
+	app: App;
 	get(key: string): unknown;
 	set(key: string, value: unknown): Promise<void>;
 }
@@ -26,6 +27,28 @@ export interface FeatureRenderSetting
 		api: FeatureSettingsApi,
 	): void | (() => void);
 }
+
+/** A group of rows with a heading, on the feature's page or a subpage of it. */
+export interface FeatureSettingsGroup<K extends string = string> {
+	type: 'group';
+	heading?: string;
+	items: (SettingDefinition<K> | FeatureRenderSetting | FeatureSettingsPage<K>)[];
+}
+
+/** A subpage of the feature's page, for settings that belong together. */
+export interface FeatureSettingsPage<K extends string = string> {
+	type: 'page';
+	name: string;
+	desc?: string;
+	items: FeatureSettingItem<K>[];
+}
+
+/** One entry in a feature's `settings`: a row, or a group or subpage of rows. */
+export type FeatureSettingItem<K extends string = string> =
+	| SettingDefinition<K>
+	| FeatureRenderSetting
+	| FeatureSettingsGroup<K>
+	| FeatureSettingsPage<K>;
 
 /** What a feature receives when it is switched on. */
 export interface FeatureContext<S extends object = Record<string, never>> {
@@ -55,7 +78,7 @@ export interface FeatureDefinition {
 	 * feature. Declared here, not on the instance, so Obsidian's settings
 	 * search can index them even while the feature is off.
 	 */
-	settings?: (SettingDefinition | FeatureRenderSetting)[];
+	settings?: FeatureSettingItem[];
 	create(ctx: FeatureContext<never>): Feature;
 }
 
@@ -66,10 +89,7 @@ export function defineFeature<S extends object = Record<string, never>>(def: {
 	description: string;
 	defaultEnabled?: boolean;
 	defaultSettings?: S;
-	settings?: (
-		| SettingDefinition<Extract<keyof S, string>>
-		| FeatureRenderSetting
-	)[];
+	settings?: FeatureSettingItem<Extract<keyof S, string>>[];
 	create(ctx: FeatureContext<S>): Feature<S>;
 }): FeatureDefinition {
 	return def as unknown as FeatureDefinition;

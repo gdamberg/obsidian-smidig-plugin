@@ -72,6 +72,16 @@ function access(store) {
 	return Number($.EKEventStore.authorizationStatusForEntityType($.EKEntityTypeEvent));
 }
 
+// Runs fn, and gives fallback if it throws. For properties that are not part of the documented API.
+function safe(fn, fallback) {
+	try {
+		const v = fn();
+		return v === undefined ? fallback : v;
+	} catch (e) {
+		return fallback;
+	}
+}
+
 function eventInfo(ev) {
 	const attendees = list(ev.attendees).map((a) => ({
 		name: str(a.name),
@@ -87,6 +97,8 @@ function eventInfo(ev) {
 		location: str(ev.location),
 		notes: str(ev.notes),
 		url: ev.URL ? str(ev.URL.absoluteString) : null,
+		// The Video Call field of the Calendar app. Not part of the documented API.
+		conferenceUrl: safe(() => (ev.conferenceURL ? str(ev.conferenceURL.absoluteString) : null), null),
 		canceled: Number(ev.status) === 3,
 		declined: attendees.some((a) => a.me && a.status === 3),
 		recurring: !!ev.hasRecurrenceRules,

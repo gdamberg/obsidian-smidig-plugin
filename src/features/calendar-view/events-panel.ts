@@ -9,8 +9,8 @@ const CLS = 'smidig-calendar-events';
 export interface PanelHost {
 	/** Ids of the calendars the user switched off. */
 	hiddenCalendars(): string[];
-	/** Writes events into the daily note for `day`. */
-	addEvents(events: CalendarEvent[], day: Moment): Promise<void>;
+	/** Writes one event into the daily note for `day`. */
+	addEvent(event: CalendarEvent, day: Moment): Promise<void>;
 }
 
 /** The selected day's events, shown below the month. */
@@ -65,12 +65,12 @@ export class EventsPanel {
 		}
 		const hidden = new Set(this.host.hiddenCalendars());
 		const events = result.events.filter((e) => !hidden.has(e.calendar.id));
-		this.header(shown, events);
+		this.header(shown);
 		this.renderEvents(events, shown);
 	}
 
-	/** Clears the panel and writes the day heading, with a refresh button and, when there are events, one that adds them all to the note. */
-	private header(day: Moment, events: CalendarEvent[] = []): void {
+	/** Clears the panel and writes the day heading, with a refresh button. */
+	private header(day: Moment): void {
 		this.el.empty();
 		const row = this.el.createDiv({ cls: `${CLS}-header` });
 		row.createDiv({ cls: `${CLS}-day`, text: day.format('dddd D MMMM') });
@@ -83,13 +83,6 @@ export class EventsPanel {
 		setIcon(refresh, 'refresh-cw');
 		refresh.onClickEvent(() => void this.reload());
 
-		if (events.length === 0) return;
-		const add = buttons.createDiv({
-			cls: 'clickable-icon',
-			attr: { 'aria-label': 'Add these events to the daily note' },
-		});
-		setIcon(add, 'calendar-plus');
-		add.onClickEvent(() => void this.host.addEvents(events, day));
 	}
 
 	private renderEvents(events: CalendarEvent[], shown: Moment): void {
@@ -116,7 +109,7 @@ export class EventsPanel {
 					this.app,
 					event,
 					// The note for the day being viewed.
-					() => void this.host.addEvents([event], shown),
+					() => void this.host.addEvent(event, shown),
 				).open(),
 			);
 		}

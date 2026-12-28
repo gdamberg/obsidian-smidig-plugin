@@ -1,6 +1,7 @@
-import { App, ButtonComponent, Modal, moment, setIcon } from 'obsidian';
+import { App, Modal, moment, setIcon } from 'obsidian';
 import type { CalendarEvent } from './eventkit';
 import { findMeetingLink } from './meeting-link';
+import { plainNotes, splitLinks } from './notes-text';
 
 export function timeText(event: CalendarEvent): string {
 	if (event.allDay) return 'All day';
@@ -39,6 +40,14 @@ export class EventModal extends Modal {
 			text: event.calendar.title,
 		});
 
+		if (event.url) {
+			const line = contentEl.createDiv({ cls: 'smidig-calendar-modal-url' });
+			this.link(line, event.url, event.url);
+		}
+
+		const notes = event.notes ? plainNotes(event.notes) : '';
+		if (notes) this.notes(contentEl, notes);
+
 		const rows = contentEl.createDiv({ cls: 'smidig-calendar-modal-rows' });
 		const meeting = findMeetingLink(event);
 		if (meeting) {
@@ -50,13 +59,28 @@ export class EventModal extends Modal {
 			),
 		);
 
-		new ButtonComponent(contentEl.createDiv({ cls: 'smidig-calendar-modal-actions' }))
-			.setButtonText('Create event note')
-			.setCta()
-			.onClick(() => {
-				this.onCreateNote();
-				this.close();
-			});
+		this.row(rows, 'file-plus', 'Create event note', this.onCreateNote, true);
+	}
+
+	/** The event's own notes, as text with clickable links. Long notes scroll. */
+	private notes(parent: HTMLElement, text: string): void {
+		const el = parent.createDiv({ cls: 'smidig-calendar-modal-notes' });
+		for (const part of splitLinks(text)) {
+			if (!part.url) {
+				el.appendText(part.text);
+				continue;
+			}
+			this.link(el, part.text, part.url);
+		}
+	}
+
+	/** A link that opens in the browser. */
+	private link(parent: HTMLElement, text: string, url: string): void {
+		const link = parent.createEl('a', { text, href: url });
+		link.onClickEvent((evt) => {
+			evt.preventDefault();
+			window.open(url);
+		});
 	}
 
 	private row(
@@ -64,8 +88,10 @@ export class EventModal extends Modal {
 		icon: string,
 		text: string,
 		onClick: () => void,
+		primary = false,
 	): void {
 		const row = parent.createDiv({ cls: 'smidig-calendar-modal-row' });
+		row.toggleClass('is-primary', primary);
 		setIcon(row.createSpan(), icon);
 		row.createSpan({ text });
 		row.onClickEvent(() => {

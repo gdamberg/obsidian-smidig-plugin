@@ -47,6 +47,7 @@ Follow these for every new feature. The mechanics are in the rules above.
 - **Feature with settings:** it appears on the main page as a link to its own subpage, showing On or Off. The subpage starts with the feature's on/off toggle, followed by all of its settings. Don't scatter a feature's settings across pages or leave its toggle on the main page.
 - **Settings appear only while the feature is on.** The toggle itself always stays visible.
 - **Use a dropdown when the user chooses where or how something is shown.** For example, a placement setting offers the possible locations in one dropdown. Don't use a set of toggles for options that describe one choice. Add a "both" option when combining locations makes sense.
+- **Many settings: group them.** A feature's `settings` can hold `{ type: 'group', heading, items }` to put related rows under a heading, and `{ type: 'page', name, desc, items }` for a subpage of its own page when a topic is big enough, such as how events are written into a note. Rows inside them are hidden while the feature is off, like the others.
 - **Everything searchable.** Define rows declaratively with clear names, so Obsidian's settings search finds them.
 
 ### Dev workflow

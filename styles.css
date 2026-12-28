@@ -236,6 +236,17 @@ If your plugin does not need CSS, delete this file.
 	background-color: var(--background-modifier-hover);
 }
 
+/* The main action: same size as the other rows, in the accent colour. */
+.smidig-calendar-modal-row.is-primary {
+	margin-top: var(--size-4-2);
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.smidig-calendar-modal-row.is-primary:hover {
+	background-color: var(--interactive-accent-hover);
+}
+
 .smidig-calendar-choice {
 	display: flex;
 	flex-direction: column;
@@ -282,8 +293,45 @@ If your plugin does not need CSS, delete this file.
 	margin-bottom: 0;
 }
 
-.smidig-calendar-modal-actions {
-	display: flex;
-	justify-content: flex-end;
-	margin-top: var(--size-4-4);
+
+/* A setting with a long help text: the text on top at full width, the controls below it. */
+.smidig-setting-wide {
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--size-4-2);
+}
+
+.smidig-setting-wide .setting-item-control {
+	justify-content: flex-start;
+}
+
+.smidig-setting-wide .setting-item-control input[type='text'] {
+	flex: 1;
+}
+
+.smidig-setting-help {
+	margin-top: var(--size-4-3);
+}
+
+.smidig-setting-help ul {
+	margin-block: var(--size-2-2) 0;
+	padding-inline-start: var(--size-4-6);
+}
+
+.smidig-calendar-modal-notes {
+	margin-top: var(--size-4-3);
+	padding: var(--size-4-2) var(--size-4-3);
+	max-height: 12em;
+	overflow-y: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-size: var(--font-ui-small);
+	background-color: var(--background-secondary);
+	border-radius: var(--radius-s);
+	user-select: text;
+}
+
+.smidig-calendar-modal-url {
+	overflow-wrap: anywhere;
+	font-size: var(--font-ui-small);
 }

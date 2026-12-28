@@ -18,6 +18,8 @@ export interface CalendarEvent {
 	location: string | null;
 	notes: string | null;
 	url: string | null;
+	/** The Video Call field of the Calendar app. */
+	conferenceUrl: string | null;
 	canceled: boolean;
 	declined: boolean;
 	recurring: boolean;
