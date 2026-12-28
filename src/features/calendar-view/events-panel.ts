@@ -44,6 +44,9 @@ export class EventsPanel {
 		if (!keepShown) {
 			this.header(shown);
 			this.el.createDiv({ cls: `${CLS}-note`, text: 'Loading events…' });
+		} else {
+			// The list stays; the refresh button spins until the answer arrives.
+			this.el.querySelector(`.${CLS}-refresh`)?.addClass('is-loading');
 		}
 
 		const result = await readEvents(start.toDate(), end.toDate());
@@ -66,19 +69,27 @@ export class EventsPanel {
 		this.renderEvents(events, shown);
 	}
 
-	/** Clears the panel and writes the day heading. With events, also the button that adds them all to the note. */
+	/** Clears the panel and writes the day heading, with a refresh button and, when there are events, one that adds them all to the note. */
 	private header(day: Moment, events: CalendarEvent[] = []): void {
 		this.el.empty();
 		const row = this.el.createDiv({ cls: `${CLS}-header` });
 		row.createDiv({ cls: `${CLS}-day`, text: day.format('dddd D MMMM') });
-		if (events.length === 0) return;
+		const buttons = row.createDiv({ cls: `${CLS}-buttons` });
 
-		const button = row.createDiv({
+		const refresh = buttons.createDiv({
+			cls: `clickable-icon ${CLS}-refresh`,
+			attr: { 'aria-label': 'Refresh events' },
+		});
+		setIcon(refresh, 'refresh-cw');
+		refresh.onClickEvent(() => void this.reload());
+
+		if (events.length === 0) return;
+		const add = buttons.createDiv({
 			cls: 'clickable-icon',
 			attr: { 'aria-label': 'Add these events to the daily note' },
 		});
-		setIcon(button, 'calendar-plus');
-		button.onClickEvent(() => void this.host.addEvents(events, day));
+		setIcon(add, 'calendar-plus');
+		add.onClickEvent(() => void this.host.addEvents(events, day));
 	}
 
 	private renderEvents(events: CalendarEvent[], shown: Moment): void {

@@ -263,6 +263,21 @@ If your plugin does not need CSS, delete this file.
 	margin-bottom: var(--size-4-2);
 }
 
+.smidig-calendar-events-buttons {
+	display: flex;
+	align-items: center;
+}
+
+.smidig-calendar-events-refresh.is-loading svg {
+	animation: smidig-spin 1s linear infinite;
+}
+
+@keyframes smidig-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 .smidig-calendar-events-header .smidig-calendar-events-day {
 	margin-bottom: 0;
 }

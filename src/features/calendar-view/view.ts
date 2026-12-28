@@ -116,9 +116,11 @@ export class CalendarView extends ItemView {
 		this.navButton(nav, 'chevron-left', 'Previous month', () =>
 			this.go(this.month.clone().subtract(1, 'month')),
 		);
-		// Like the arrows, this only moves the calendar. The selection stays with the open note.
-		this.navButton(nav, 'locate-fixed', 'This month', () =>
-			this.go(today.clone().startOf('month')),
+		this.navButton(
+			nav,
+			'locate-fixed',
+			'Today',
+			(evt) => void this.openDay(today, evt),
 		);
 		this.navButton(nav, 'chevron-right', 'Next month', () =>
 			this.go(this.month.clone().add(1, 'month')),
@@ -157,7 +159,7 @@ export class CalendarView extends ItemView {
 		parent: HTMLElement,
 		icon: string,
 		label: string,
-		onClick: () => void,
+		onClick: (evt: MouseEvent) => void,
 	): void {
 		const button = parent.createDiv({
 			cls: 'clickable-icon',
