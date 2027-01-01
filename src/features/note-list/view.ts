@@ -421,8 +421,11 @@ export class NoteListView extends ItemView {
 		const text = row.createDiv({ cls: `${CLS}-text` });
 		const titleRow = text.createDiv({ cls: `${CLS}-title-row` });
 		titleRow.createDiv({ cls: `${CLS}-title`, text: file.basename });
+		// A child of the row, not of the text, so it sits at the row's right
+		// edge with or without a thumbnail.
 		if (this.bookmarked.has(file.path)) {
-			const mark = titleRow.createSpan({
+			row.addClass('is-bookmarked');
+			const mark = row.createSpan({
 				cls: `${CLS}-bookmark`,
 				attr: { 'aria-label': 'Bookmarked' },
 			});
@@ -440,6 +443,7 @@ export class NoteListView extends ItemView {
 
 		const thumb = thumbnailOf(this.app, file);
 		if (thumb) {
+			row.addClass('has-thumb');
 			row.createEl('img', {
 				cls: `${CLS}-thumb`,
 				attr: { src: this.app.vault.getResourcePath(thumb), alt: '', loading: 'lazy' },

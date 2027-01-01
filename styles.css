@@ -464,10 +464,20 @@ If your plugin does not need CSS, delete this file.
 	min-width: 0;
 }
 
+/* Pinned to the row's top-right corner, level with the title line. */
 .smidig-notelist-bookmark {
+	position: absolute;
+	top: var(--size-4-2);
+	inset-inline-end: var(--size-4-3);
 	display: flex;
-	flex: none;
+	align-items: center;
+	height: calc(1em * var(--line-height-normal));
 	color: var(--text-muted);
+}
+
+/* Without a thumbnail the title would run under the icon. */
+.smidig-notelist-row.is-bookmarked:not(.has-thumb) .smidig-notelist-title-row {
+	padding-inline-end: calc(var(--icon-xs) + var(--size-4-2));
 }
 
 .smidig-notelist-bookmark svg {
@@ -518,11 +528,12 @@ If your plugin does not need CSS, delete this file.
 	text-overflow: ellipsis;
 }
 
+/* Below the title line, so the bookmark icon above it is never covered. */
 .smidig-notelist-thumb {
 	flex: none;
-	align-self: center;
-	width: calc(var(--smidig-notelist-row) - 2 * var(--size-4-3));
-	height: calc(var(--smidig-notelist-row) - 2 * var(--size-4-3));
+	align-self: flex-end;
+	width: calc(var(--smidig-notelist-row) - 2 * var(--size-4-2) - var(--size-4-5));
+	height: calc(var(--smidig-notelist-row) - 2 * var(--size-4-2) - var(--size-4-5));
 	object-fit: cover;
 	border-radius: var(--radius-s);
 }
