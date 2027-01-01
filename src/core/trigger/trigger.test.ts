@@ -33,4 +33,34 @@ describe('findTrigger', () => {
 		const bare: TriggerSpec = { marker: '', queryChars: 'a-z', minChars: 2 };
 		assert.deepEqual(findTrigger('say brb', bare), { start: 4, query: 'brb' });
 	});
+	describe('multi-word queries', () => {
+		const multi: TriggerSpec = {
+			marker: '@',
+			queryChars: 'a-z',
+			minChars: 2,
+			allowSpaces: true,
+			maxLength: 12,
+		};
+		it('keeps spaces in the query when allowed', () => {
+			assert.equal(findTrigger('x @next friday', multi)?.query, 'next friday');
+			assert.equal(findTrigger('@today ', multi)?.query, 'today ');
+		});
+		it('does not start a query with a space', () => {
+			assert.equal(findTrigger('lunch @ noon', multi), null);
+		});
+		it('does not allow spaces by default', () => {
+			assert.equal(findTrigger('@next friday', spec), null);
+		});
+		it('stops matching past maxLength', () => {
+			assert.equal(findTrigger('@aaaaaaaaaaaaa', multi), null);
+			assert.equal(findTrigger('@aaaaaaaaaaaa', multi)?.query.length, 12);
+		});
+		it('counts minChars without surrounding spaces', () => {
+			assert.equal(findTrigger('@ a ', multi), null);
+		});
+		it('escapes a marker that is a regex character', () => {
+			const dollar = { ...multi, marker: '$[' };
+			assert.deepEqual(findTrigger('a $[to', dollar), { start: 2, query: 'to' });
+		});
+	});
 });

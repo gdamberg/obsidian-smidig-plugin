@@ -9,6 +9,10 @@ export interface TriggerSpec {
 	queryChars: string;
 	/** Fewest query characters (after the marker) before suggestions show. */
 	minChars: number;
+	/** Let the query contain spaces, for multi-word input. Default: false. */
+	allowSpaces?: boolean;
+	/** Longest query. Stops a marker from matching the rest of a long line. */
+	maxLength?: number;
 }
 
 export interface TriggerMatch {
@@ -29,12 +33,16 @@ export function findTrigger(
 	lineBefore: string,
 	spec: TriggerSpec,
 ): TriggerMatch | null {
+	const chars = spec.allowSpaces ? `${spec.queryChars} ` : spec.queryChars;
+	const max = spec.maxLength === undefined ? '' : `${spec.maxLength}`;
 	const pattern = new RegExp(
-		`(^|\\s)${escapeRegExp(spec.marker)}([${spec.queryChars}]*)$`,
+		`(^|\\s)${escapeRegExp(spec.marker)}([${chars}]{0,${max}})$`,
 	);
 	const match = pattern.exec(lineBefore);
 	if (!match) return null;
 	const query = match[2] ?? '';
-	if (query.length < spec.minChars) return null;
+	// A marker followed by a space is prose ('lunch @ noon'), not a trigger.
+	if (spec.allowSpaces && query.startsWith(' ')) return null;
+	if (query.trim().length < spec.minChars) return null;
 	return { start: match.index + (match[1]?.length ?? 0), query };
 }

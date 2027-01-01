@@ -25,6 +25,14 @@ export abstract class TriggerSuggest<T> extends EditorSuggest<T> {
 	/** The text that replaces the marker and query. */
 	protected abstract replacement(item: T): string;
 
+	/**
+	 * Whether the typed text can be a valid input. Checked before the note-wide
+	 * scan, so a feature can close the popup as soon as the text stops fitting.
+	 */
+	protected accepts(_query: string): boolean {
+		return true;
+	}
+
 	/** Called after an item replaced the text. */
 	protected onChosen(_item: T): void {}
 
@@ -36,7 +44,7 @@ export abstract class TriggerSuggest<T> extends EditorSuggest<T> {
 		// Cheap check first: the note-wide scan only runs on a real candidate.
 		const before = editor.getLine(cursor.line).slice(0, cursor.ch);
 		const found = findTrigger(before, this.spec);
-		if (!found) return null;
+		if (!found || !this.accepts(found.query)) return null;
 
 		const lines = editor.getValue().split('\n');
 		if (!canTriggerAt(lines, cursor.line, cursor.ch)) return null;

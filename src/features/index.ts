@@ -3,6 +3,7 @@ import { calendarViewFeature } from './calendar-view';
 import { emojiShortcodesFeature } from './emoji-shortcodes';
 import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
+import { naturalDatesFeature } from './natural-dates';
 import { noteListFeature } from './note-list';
 import { togglePropertiesFeature } from './toggle-properties';
 
@@ -14,4 +15,5 @@ export const FEATURES: FeatureDefinition[] = [
 	togglePropertiesFeature,
 	calendarViewFeature,
 	emojiShortcodesFeature,
+	naturalDatesFeature,
 ];
