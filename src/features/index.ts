@@ -5,6 +5,7 @@ import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
 import { naturalDatesFeature } from './natural-dates';
 import { noteListFeature } from './note-list';
+import { textExpansionFeature } from './text-expansion';
 import { togglePropertiesFeature } from './toggle-properties';
 
 /** Every feature, in the order shown in settings. Add new ones here. */
@@ -16,4 +17,5 @@ export const FEATURES: FeatureDefinition[] = [
 	calendarViewFeature,
 	emojiShortcodesFeature,
 	naturalDatesFeature,
+	textExpansionFeature,
 ];

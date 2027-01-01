@@ -3,7 +3,7 @@ export interface TriggerSpec {
 	/** Text that starts the trigger, such as `:`. May be empty. */
 	marker: string;
 	/**
-	 * The characters allowed in the query, as the inside of a regex class.
+	 * The characters allowed in the query, as the inside of a regex class (`u` flag, so `\p{L}` works).
 	 * Already regex-escaped by the caller (`\\-`, `\\]`, `\\^`, `\\\\`).
 	 */
 	queryChars: string;
@@ -37,6 +37,7 @@ export function findTrigger(
 	const max = spec.maxLength === undefined ? '' : `${spec.maxLength}`;
 	const pattern = new RegExp(
 		`(^|\\s)${escapeRegExp(spec.marker)}([${chars}]{0,${max}})$`,
+		'u',
 	);
 	const match = pattern.exec(lineBefore);
 	if (!match) return null;

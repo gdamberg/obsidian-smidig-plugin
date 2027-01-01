@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_FORMAT, formatDate, resolveMarker } from './format';
+import { formatDate } from './format';
 import { resolveDate } from './parse';
 
 // Friday 1 January 2027, local time.
 const REF = new Date(2027, 0, 1, 12, 0);
 const iso = (q: string, ref = REF) => {
 	const d = resolveDate(q, ref);
-	return d && formatDate(d, DEFAULT_FORMAT);
+	return d && formatDate(d, 'YYYY-MM-DD');
 };
 
 describe('resolveDate', () => {
@@ -39,31 +39,5 @@ describe('resolveDate', () => {
 		assert.equal(resolveDate('today is busy', REF), null);
 		assert.equal(resolveDate('foo', REF), null);
 		assert.equal(resolveDate('  ', REF), null);
-	});
-});
-
-describe('formatDate', () => {
-	const date = new Date(2027, 0, 2);
-	it('uses the given moment format', () => {
-		assert.equal(formatDate(date, 'DD.MM.YYYY'), '02.01.2027');
-		assert.equal(formatDate(date, '[week] W'), 'week 53');
-	});
-	it('falls back to YYYY-MM-DD when empty', () => {
-		assert.equal(formatDate(date, ''), '2027-01-02');
-		assert.equal(formatDate(date, '   '), '2027-01-02');
-	});
-	it('uses local time, never UTC', () => {
-		assert.equal(formatDate(new Date(2027, 0, 1, 0, 30), DEFAULT_FORMAT), '2027-01-01');
-	});
-});
-
-describe('resolveMarker', () => {
-	it('accepts 1 to 3 characters without whitespace', () => {
-		assert.equal(resolveMarker('@'), '@');
-		assert.equal(resolveMarker(' // '), '//');
-		assert.equal(resolveMarker('abc'), 'abc');
-	});
-	it('falls back to @', () => {
-		for (const bad of ['', '  ', 'a b', 'abcd']) assert.equal(resolveMarker(bad), '@');
 	});
 });

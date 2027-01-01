@@ -1,8 +1,11 @@
 import { App } from 'obsidian';
 import { TriggerSuggest } from '../../core/trigger/trigger-suggest';
 import type { TriggerSpec } from '../../core/trigger/trigger';
-import { formatDate, resolveMarker } from './format';
+import { formatDate } from './format';
+import { resolveMarker } from '../../core/trigger/marker';
 import { resolveDate } from './parse';
+
+export const DEFAULT_TRIGGER = '@';
 
 export interface DateItem {
 	/** What the user typed, trimmed. */
@@ -25,7 +28,7 @@ export class DateSuggest extends TriggerSuggest<DateItem> {
 
 	protected get spec(): TriggerSpec {
 		return {
-			marker: resolveMarker(this.options().trigger),
+			marker: resolveMarker(this.options().trigger, DEFAULT_TRIGGER),
 			queryChars: "A-Za-z0-9 '\\-/.",
 			minChars: 2,
 			allowSpaces: true,

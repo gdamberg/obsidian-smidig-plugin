@@ -58,6 +58,11 @@ describe('findTrigger', () => {
 		it('counts minChars without surrounding spaces', () => {
 			assert.equal(findTrigger('@ a ', multi), null);
 		});
+		it('allows letters beyond ASCII with \\p{L}', () => {
+			const uni = { marker: ';;', queryChars: '\\p{L}', minChars: 0 };
+			assert.equal(findTrigger(';;åpen', uni)?.query, 'åpen');
+			assert.equal(findTrigger(';;', uni)?.query, '');
+		});
 		it('escapes a marker that is a regex character', () => {
 			const dollar = { ...multi, marker: '$[' };
 			assert.deepEqual(findTrigger('a $[to', dollar), { start: 2, query: 'to' });

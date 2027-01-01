@@ -9,12 +9,19 @@ import {
 import { canTriggerAt } from './context';
 import { findTrigger, TriggerSpec } from './trigger';
 
+export interface InsertText {
+	text: string;
+	/** Offset inside `text` for the cursor. */
+	cursor?: number;
+}
+
 /**
  * Base for "type a trigger, pick a suggestion, it replaces the text" features.
  * It decides when to show (trigger shape and place in the note) and does the
  * replacing. A subclass says what the suggestions are.
  *
- * Replacements must stay on one line.
+ * Multi-line replacements are inserted as they are: lines after the first get
+ * no list indent or quote prefix.
  */
 export abstract class TriggerSuggest<T> extends EditorSuggest<T> {
 	protected abstract readonly spec: TriggerSpec;
@@ -22,8 +29,11 @@ export abstract class TriggerSuggest<T> extends EditorSuggest<T> {
 	/** Suggestions for the text typed after the marker, best first. */
 	protected abstract search(query: string): T[];
 
-	/** The text that replaces the marker and query. */
-	protected abstract replacement(item: T): string;
+	/**
+	 * The text that replaces the marker and query. Return `{ text, cursor }` to
+	 * put the cursor at that offset inside the text; otherwise it goes after it.
+	 */
+	protected abstract replacement(item: T): string | InsertText;
 
 	/**
 	 * Whether the typed text can be a valid input. Checked before the note-wide
@@ -63,12 +73,13 @@ export abstract class TriggerSuggest<T> extends EditorSuggest<T> {
 	selectSuggestion(item: T): void {
 		const context = this.context;
 		if (!context) return;
-		const text = this.replacement(item);
-		context.editor.replaceRange(text, context.start, context.end);
-		context.editor.setCursor({
-			line: context.start.line,
-			ch: context.start.ch + text.length,
-		});
+		const result = this.replacement(item);
+		const { text, cursor } =
+			typeof result === 'string' ? { text: result, cursor: undefined } : result;
+		const { editor, start, end } = context;
+		editor.replaceRange(text, start, end);
+		const offset = editor.posToOffset(start) + (cursor ?? text.length);
+		editor.setCursor(editor.offsetToPos(offset));
 		this.onChosen(item);
 	}
 }
