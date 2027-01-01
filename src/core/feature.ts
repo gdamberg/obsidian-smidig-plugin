@@ -71,6 +71,11 @@ export interface FeatureDefinition {
 	description: string;
 	/** Whether the feature starts switched on for new users. Default: true. */
 	defaultEnabled?: boolean;
+	/**
+	 * The text that starts this feature's suggestions, if it has one. The
+	 * manager warns when two switched-on features use the same text.
+	 */
+	trigger?(settings: never): string;
 	/** Omit for toggle-only features. */
 	defaultSettings?: object;
 	/**
@@ -89,6 +94,7 @@ export function defineFeature<S extends object = Record<string, never>>(def: {
 	name: string;
 	description: string;
 	defaultEnabled?: boolean;
+	trigger?(settings: S): string;
 	defaultSettings?: S;
 	settings?: FeatureSettingItem<Extract<keyof S, string>>[];
 	create(ctx: FeatureContext<S>): Feature<S>;

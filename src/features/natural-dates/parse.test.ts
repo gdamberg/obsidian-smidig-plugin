@@ -35,6 +35,9 @@ describe('resolveDate', () => {
 	it('drops the time of day', () => {
 		assert.equal(iso('tomorrow 3pm'), '2027-01-02');
 	});
+	it('reads dates with a comma', () => {
+		assert.equal(iso('march 3, 2027'), '2027-03-03');
+	});
 	it('rejects text that is not only a date', () => {
 		assert.equal(resolveDate('today is busy', REF), null);
 		assert.equal(resolveDate('foo', REF), null);

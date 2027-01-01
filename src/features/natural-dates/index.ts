@@ -1,6 +1,6 @@
 import { defineFeature, Feature } from '../../core/feature';
 import { DEFAULT_FORMAT } from './format';
-import { DEFAULT_TRIGGER } from './suggest';
+import { DEFAULT_TRIGGER, datesSpec } from './trigger';
 import { DateSuggest } from './suggest';
 
 interface NaturalDatesSettings {
@@ -25,11 +25,12 @@ export const naturalDatesFeature = defineFeature<NaturalDatesSettings>({
 	name: 'Natural dates',
 	description:
 		'Type @today, @tomorrow or @next friday to insert that date.',
+	trigger: (settings) => datesSpec(settings.trigger).marker,
 	defaultSettings: { trigger: DEFAULT_TRIGGER, format: DEFAULT_FORMAT },
 	settings: [
 		{
 			name: 'Trigger',
-			desc: 'The text that starts a date, one to three characters without spaces. It has to come at the start of a line or after a space. Invalid values use @. Use a different trigger from the other features.',
+			desc: 'The text that starts a date, one to three characters without spaces, letters or digits. It has to come at the start of a line or after a space. Invalid values use @. Use a different trigger from the other features, or Smidig warns you.',
 			control: { type: 'text', key: 'trigger', placeholder: DEFAULT_TRIGGER },
 		},
 		{

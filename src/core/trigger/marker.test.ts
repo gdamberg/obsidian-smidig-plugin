@@ -6,10 +6,10 @@ describe('resolveMarker', () => {
 	it('accepts 1 to 3 characters without whitespace', () => {
 		assert.equal(resolveMarker('@', ';;'), '@');
 		assert.equal(resolveMarker(' // ', ';;'), '//');
-		assert.equal(resolveMarker('abc', ';;'), 'abc');
+		assert.equal(resolveMarker('§§', ';;'), '§§');
 	});
 	it('falls back', () => {
-		for (const bad of ['', '  ', 'a b', 'abcd']) {
+		for (const bad of ['', '  ', 'a b', ';;;;', 'a', '1', ';a', 'åpen']) {
 			assert.equal(resolveMarker(bad, ';;'), ';;');
 		}
 	});

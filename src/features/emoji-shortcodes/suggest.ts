@@ -1,15 +1,11 @@
 import { App } from 'obsidian';
 import { gemoji } from 'gemoji';
 import { TriggerSuggest } from '../../core/trigger/trigger-suggest';
-import type { TriggerSpec } from '../../core/trigger/trigger';
 import { addRecent, EmojiMatch, searchEmoji } from './search';
+import { emojiSpec } from './trigger';
 
 export class EmojiSuggest extends TriggerSuggest<EmojiMatch> {
-	protected readonly spec: TriggerSpec = {
-		marker: ':',
-		queryChars: 'A-Za-z0-9_+\\-',
-		minChars: 2,
-	};
+	protected readonly spec = emojiSpec;
 
 	constructor(
 		app: App,

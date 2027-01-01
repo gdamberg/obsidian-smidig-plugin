@@ -1,11 +1,9 @@
 import { App } from 'obsidian';
 import { InsertText, TriggerSuggest } from '../../core/trigger/trigger-suggest';
 import type { TriggerSpec } from '../../core/trigger/trigger';
-import { resolveMarker } from '../../core/trigger/marker';
 import { expand } from './expand';
-import { KEYWORD_CHARS, searchSnippets, Snippet, validSnippets } from './snippets';
-
-export const DEFAULT_TRIGGER = ';;';
+import { searchSnippets, Snippet, validSnippets } from './snippets';
+import { textSpec } from './trigger';
 
 export interface TextOptions {
 	trigger: string;
@@ -23,12 +21,7 @@ export class TextSuggest extends TriggerSuggest<Snippet> {
 	}
 
 	protected get spec(): TriggerSpec {
-		return {
-			marker: resolveMarker(this.options().trigger, DEFAULT_TRIGGER),
-			queryChars: KEYWORD_CHARS,
-			minChars: 0,
-			maxLength: 40,
-		};
+		return textSpec(this.options().trigger);
 	}
 
 	protected override accepts(query: string): boolean {

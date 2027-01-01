@@ -2,7 +2,8 @@ import { defineFeature, Feature } from '../../core/feature';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from './expand';
 import { renderSnippets } from './snippets-setting';
 import type { Snippet } from './snippets';
-import { DEFAULT_TRIGGER, TextSuggest } from './suggest';
+import { TextSuggest } from './suggest';
+import { DEFAULT_TRIGGER, textSpec } from './trigger';
 
 interface TextExpansionSettings {
 	trigger: string;
@@ -30,6 +31,7 @@ export const textExpansionFeature = defineFeature<TextExpansionSettings>({
 	name: 'Text expansion',
 	description:
 		'Type ;; and a keyword, such as ;;sig, to insert a snippet of your own text.',
+	trigger: (settings) => textSpec(settings.trigger).marker,
 	defaultSettings: {
 		trigger: DEFAULT_TRIGGER,
 		dateFormat: DEFAULT_DATE_FORMAT,
@@ -39,7 +41,7 @@ export const textExpansionFeature = defineFeature<TextExpansionSettings>({
 	settings: [
 		{
 			name: 'Trigger',
-			desc: 'The text that starts a snippet, one to three characters without spaces. It has to come at the start of a line or after a space. Invalid values use ;;. Use a different trigger from the other features.',
+			desc: 'The text that starts a snippet, one to three characters without spaces, letters or digits. It has to come at the start of a line or after a space. Invalid values use ;;. Use a different trigger from the other features, or Smidig warns you.',
 			control: { type: 'text', key: 'trigger', placeholder: DEFAULT_TRIGGER },
 		},
 		{

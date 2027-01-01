@@ -1,9 +1,13 @@
+import { Notice } from 'obsidian';
 import type SmidigPlugin from '../main';
+import { triggerConflicts } from './trigger/conflicts';
 import type { Feature, FeatureDefinition } from './feature';
 
 /** Owns the list of features and which of them are currently running. */
 export class FeatureManager {
 	private readonly running = new Map<string, Feature>();
+	/** Trigger warnings already shown, so typing in a setting doesn't repeat one. */
+	private warned = new Set<string>();
 
 	constructor(
 		private readonly plugin: SmidigPlugin,
@@ -15,6 +19,7 @@ export class FeatureManager {
 		for (const def of this.definitions) {
 			if (this.isEnabled(def.id)) this.start(def);
 		}
+		this.warnAboutTriggers();
 	}
 
 	isEnabled(id: string): boolean {
@@ -36,6 +41,7 @@ export class FeatureManager {
 
 		if (enabled) this.start(def);
 		else this.stop(id);
+		this.warnAboutTriggers();
 	}
 
 	getSetting(id: string, key: string): unknown {
@@ -49,6 +55,21 @@ export class FeatureManager {
 		(settings as Record<string, unknown>)[key] = value;
 		await this.plugin.saveSettings();
 		this.running.get(id)?.onSettingsChange?.();
+		this.warnAboutTriggers();
+	}
+
+	/** Tells the user when two switched-on features share a trigger. */
+	private warnAboutTriggers(): void {
+		const uses = this.definitions.flatMap((def) => {
+			const state = this.plugin.settings.features[def.id];
+			if (!def.trigger || !state?.enabled) return [];
+			return [{ name: def.name, marker: def.trigger(state.settings as never) }];
+		});
+		const messages = triggerConflicts(uses);
+		for (const message of messages) {
+			if (!this.warned.has(message)) new Notice(message, 10000);
+		}
+		this.warned = new Set(messages);
 	}
 
 	private start(def: FeatureDefinition): void {
