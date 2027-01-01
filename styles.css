@@ -552,3 +552,13 @@ If your plugin does not need CSS, delete this file.
 .smidig-notelist-filters-row input:nth-child(2) {
 	flex: 1;
 }
+
+.smidig-emoji-suggestion {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.smidig-emoji-name {
+	color: var(--text-muted);
+}

@@ -1,5 +1,6 @@
 import type { FeatureDefinition } from '../core/feature';
 import { calendarViewFeature } from './calendar-view';
+import { emojiShortcodesFeature } from './emoji-shortcodes';
 import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
 import { noteListFeature } from './note-list';
@@ -12,4 +13,5 @@ export const FEATURES: FeatureDefinition[] = [
 	noteListFeature,
 	togglePropertiesFeature,
 	calendarViewFeature,
+	emojiShortcodesFeature,
 ];

@@ -1,0 +1,66 @@
+import {
+	Editor,
+	EditorPosition,
+	EditorSuggest,
+	EditorSuggestContext,
+	EditorSuggestTriggerInfo,
+	TFile,
+} from 'obsidian';
+import { canTriggerAt } from './context';
+import { findTrigger, TriggerSpec } from './trigger';
+
+/**
+ * Base for "type a trigger, pick a suggestion, it replaces the text" features.
+ * It decides when to show (trigger shape and place in the note) and does the
+ * replacing. A subclass says what the suggestions are.
+ *
+ * Replacements must stay on one line.
+ */
+export abstract class TriggerSuggest<T> extends EditorSuggest<T> {
+	protected abstract readonly spec: TriggerSpec;
+
+	/** Suggestions for the text typed after the marker, best first. */
+	protected abstract search(query: string): T[];
+
+	/** The text that replaces the marker and query. */
+	protected abstract replacement(item: T): string;
+
+	/** Called after an item replaced the text. */
+	protected onChosen(_item: T): void {}
+
+	onTrigger(
+		cursor: EditorPosition,
+		editor: Editor,
+		_file: TFile | null,
+	): EditorSuggestTriggerInfo | null {
+		// Cheap check first: the note-wide scan only runs on a real candidate.
+		const before = editor.getLine(cursor.line).slice(0, cursor.ch);
+		const found = findTrigger(before, this.spec);
+		if (!found) return null;
+
+		const lines = editor.getValue().split('\n');
+		if (!canTriggerAt(lines, cursor.line, cursor.ch)) return null;
+
+		return {
+			start: { line: cursor.line, ch: found.start },
+			end: cursor,
+			query: found.query,
+		};
+	}
+
+	getSuggestions(context: EditorSuggestContext): T[] {
+		return this.search(context.query);
+	}
+
+	selectSuggestion(item: T): void {
+		const context = this.context;
+		if (!context) return;
+		const text = this.replacement(item);
+		context.editor.replaceRange(text, context.start, context.end);
+		context.editor.setCursor({
+			line: context.start.line,
+			ch: context.start.ch + text.length,
+		});
+		this.onChosen(item);
+	}
+}
