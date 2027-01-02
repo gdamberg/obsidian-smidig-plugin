@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DEFAULT_TEMPLATE, EntryOptions, renderEntry } from './entry';
-import type { CalendarEvent } from './eventkit';
+import type { CalendarEvent } from '../../core/eventkit/eventkit';
 
 /** Seconds since 1970 for a time on 27 December 2026, in the computer's time zone. */
 function at(hour: number, minute: number): number {

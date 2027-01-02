@@ -1,7 +1,6 @@
 import { Platform } from 'obsidian';
-import { EVENTKIT_SCRIPT } from './eventkit-script';
-import type { DueParts } from './due';
-import type { Reminder } from './reminders';
+import { EVENTKIT_SCRIPT } from './script';
+import type { DueParts, Reminder } from './reminder';
 
 export interface CalendarInfo {
 	id: string;

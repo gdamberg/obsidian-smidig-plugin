@@ -1,7 +1,7 @@
 import { App, Notice } from 'obsidian';
 import { getOrCreateDailyNote } from './daily-notes';
 import { Entry, EntryOptions, renderEntry } from './entry';
-import type { CalendarEvent } from './eventkit';
+import type { CalendarEvent } from '../../core/eventkit/eventkit';
 import { loadTemplate } from './template';
 import { insertEntry, InsertOptions } from './insert';
 import type { Moment } from './month';

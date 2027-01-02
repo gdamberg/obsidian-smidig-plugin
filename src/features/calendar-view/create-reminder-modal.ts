@@ -1,6 +1,6 @@
 import { type App, Modal, Setting } from 'obsidian';
 import { type Due, dueFromInputs, parseDue } from './due';
-import type { ReminderList } from './reminders';
+import type { ReminderList } from '../../core/eventkit/reminder';
 
 /** How the dialog starts. */
 export interface DialogPrefs {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CalendarEvent } from './eventkit';
+import type { CalendarEvent } from '../../core/eventkit/eventkit';
 import { findMeetingLink } from './meeting-link';
 
 function event(overrides: Partial<CalendarEvent>): CalendarEvent {

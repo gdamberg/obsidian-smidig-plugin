@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type Reminder, reminderLink, remindersForDay } from './reminders';
+import type { Reminder } from '../../core/eventkit/reminder';
+import { remindersForDay } from './reminders';
 
 const list = (id: string) => ({ id, title: id, color: null });
 
@@ -96,20 +97,5 @@ describe('remindersForDay', () => {
 	it('falls back to the due date for a completed reminder without a completion time', () => {
 		const done = r('done', 5, 9, { completed: true, completedAt: null });
 		assert.deepEqual(titles(remindersForDay([done], opts(5, 5, 8, { showCompleted: true }))), ['done']);
-	});
-});
-
-describe('reminderLink', () => {
-	it('builds the Reminders link from an id', () => {
-		assert.equal(
-			reminderLink('ABC-123'),
-			'x-apple-reminderkit://REMCDReminder/ABC-123',
-		);
-	});
-	it('keeps a link it is given', () => {
-		assert.equal(
-			reminderLink('x-apple-reminderkit://REMCDReminder/ABC'),
-			'x-apple-reminderkit://REMCDReminder/ABC',
-		);
 	});
 });

@@ -1,6 +1,6 @@
 import { Platform } from 'obsidian';
 import type { FeatureSettingsApi } from '../../core/feature';
-import { calendarColor, readCalendars, readReminderLists } from './eventkit';
+import { calendarColor, readCalendars, readReminderLists } from '../../core/eventkit/eventkit';
 
 const CLS = 'smidig-calendar-choice';
 

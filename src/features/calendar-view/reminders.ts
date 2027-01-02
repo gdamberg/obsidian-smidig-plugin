@@ -1,24 +1,6 @@
 // Which reminders to show for a day. Pure logic, so it is tested without macOS.
 
-export interface ReminderList {
-	id: string;
-	title: string;
-	color: string | null;
-}
-
-export interface Reminder {
-	/** EventKit's identifier for the reminder. */
-	id: string;
-	title: string;
-	/** Due date in seconds since 1970. A date-only reminder is due at midnight. */
-	due: number;
-	/** False for a reminder due on a day, with no time. */
-	hasTime: boolean;
-	completed: boolean;
-	/** Seconds since 1970, if completed. */
-	completedAt: number | null;
-	list: ReminderList;
-}
+import type { Reminder } from '../../core/eventkit/reminder';
 
 export interface ReminderRow {
 	reminder: Reminder;
@@ -90,11 +72,4 @@ function todayStart(now: Date): number {
 	const day = new Date(now);
 	day.setHours(0, 0, 0, 0);
 	return seconds(day);
-}
-
-const SCHEME = 'x-apple-reminderkit://REMCDReminder/';
-
-/** The link that opens a reminder in the Reminders app. */
-export function reminderLink(id: string): string {
-	return id.startsWith('x-apple-reminderkit://') ? id : `${SCHEME}${encodeURIComponent(id)}`;
 }

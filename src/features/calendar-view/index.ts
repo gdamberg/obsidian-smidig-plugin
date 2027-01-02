@@ -16,11 +16,11 @@ import {
 	renderReminderListChoice,
 } from './calendar-choice';
 import { CreateReminderModal } from './create-reminder-modal';
-import { createReminder, readReminderLists, requestRemindersAccess } from './eventkit';
+import { createReminder, readReminderLists, requestRemindersAccess } from '../../core/eventkit/eventkit';
 import { dueParts } from './due';
 import { ReminderButtons } from './reminder-button';
 import { DEFAULT_PROPERTY, propertyName, withReminderLink } from './reminder-property';
-import { reminderLink } from './reminders';
+import { reminderLink } from '../../core/eventkit/reminder';
 import { noteLink, notesWithSource, splitSelection } from './reminder-draft';
 import { renderTemplateSetting } from './template-setting';
 import type { FirstDay } from './month';

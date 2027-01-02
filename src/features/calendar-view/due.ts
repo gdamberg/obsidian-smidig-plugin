@@ -1,4 +1,5 @@
 import * as chrono from 'chrono-node/en';
+import type { DueParts } from '../../core/eventkit/reminder';
 
 /** When a reminder is due: a day, and a time of day only if one was given. */
 export interface Due {
@@ -36,15 +37,6 @@ export function dueFromInputs(day: string, time: string): Due | null {
 	// A day like 2027-02-31 rolls over to March, which is not what was typed.
 	if (date.getMonth() !== Number(d[2]) - 1) return null;
 	return { date, hasTime: t !== null };
-}
-
-/** The parts EventKit wants: a time only when there is one. */
-export interface DueParts {
-	year: number;
-	month: number;
-	day: number;
-	hour?: number;
-	minute?: number;
 }
 
 export function dueParts(due: Due): DueParts {

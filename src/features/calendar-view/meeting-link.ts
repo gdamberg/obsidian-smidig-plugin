@@ -1,4 +1,4 @@
-import type { CalendarEvent } from './eventkit';
+import type { CalendarEvent } from '../../core/eventkit/eventkit';
 
 export interface MeetingLink {
 	url: string;

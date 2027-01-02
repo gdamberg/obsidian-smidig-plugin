@@ -1,8 +1,9 @@
 import { moment, setIcon, type App } from 'obsidian';
 import { EventModal, timeText } from './event-modal';
-import { CalendarEvent, calendarColor, readEvents, readReminders } from './eventkit';
+import { CalendarEvent, calendarColor, readEvents, readReminders } from '../../core/eventkit/eventkit';
 import type { Moment } from './month';
-import { type ReminderRow, reminderLink, remindersForDay } from './reminders';
+import { reminderLink } from '../../core/eventkit/reminder';
+import { type ReminderRow, remindersForDay } from './reminders';
 
 const CLS = 'smidig-calendar-events';
 
