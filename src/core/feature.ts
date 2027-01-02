@@ -2,6 +2,7 @@ import {
 	App,
 	Command,
 	Component,
+	EditorSuggest,
 	ItemView,
 	Setting,
 	SettingDefinition,
@@ -70,6 +71,11 @@ export interface FeatureDefinition {
 	description: string;
 	/** Whether the feature starts switched on for new users. Default: true. */
 	defaultEnabled?: boolean;
+	/**
+	 * The text that starts this feature's suggestions, if it has one. The
+	 * manager warns when two switched-on features use the same text.
+	 */
+	trigger?(settings: never): string;
 	/** Omit for toggle-only features. */
 	defaultSettings?: object;
 	/**
@@ -88,6 +94,7 @@ export function defineFeature<S extends object = Record<string, never>>(def: {
 	name: string;
 	description: string;
 	defaultEnabled?: boolean;
+	trigger?(settings: S): string;
 	defaultSettings?: S;
 	settings?: FeatureSettingItem<Extract<keyof S, string>>[];
 	create(ctx: FeatureContext<S>): Feature<S>;
@@ -103,6 +110,44 @@ type ViewCreator = (leaf: WorkspaceLeaf) => ItemView;
  * creator of whichever feature instance is currently on (null while off).
  */
 const viewCreators = new WeakMap<object, Map<string, ViewCreator | null>>();
+
+/**
+ * Obsidian can't unregister an editor suggest either. One delegate per key is
+ * registered for the plugin's lifetime and forwards to the current instance;
+ * while the feature is off it has none and never triggers.
+ */
+const suggestDelegates = new WeakMap<object, Map<string, SuggestDelegate>>();
+
+/** Forwards to whichever suggest currently fills its slot. */
+class SuggestDelegate extends EditorSuggest<unknown> {
+	/** The live suggest, or null while its feature is off. */
+	current: EditorSuggest<unknown> | null = null;
+
+	/** The live suggest, given the context Obsidian set on this delegate. */
+	private get target(): EditorSuggest<unknown> | null {
+		if (this.current) this.current.context = this.context;
+		return this.current;
+	}
+
+	onTrigger(...args: Parameters<EditorSuggest<unknown>['onTrigger']>) {
+		return this.current?.onTrigger(...args) ?? null;
+	}
+
+	getSuggestions(
+		context: Parameters<EditorSuggest<unknown>['getSuggestions']>[0],
+	) {
+		return this.target?.getSuggestions(context) ?? [];
+	}
+
+	renderSuggestion(item: unknown, el: HTMLElement): void {
+		this.target?.renderSuggestion(item, el);
+	}
+
+	selectSuggestion(item: unknown, evt: MouseEvent | KeyboardEvent): void {
+		this.target?.selectSuggestion(item, evt);
+		this.close();
+	}
+}
 
 /** Stands in for a view whose feature was switched off. */
 class InertView extends ItemView {
@@ -223,6 +268,31 @@ export abstract class Feature<
 		this.register(() => {
 			table.set(type, null);
 			app.workspace.detachLeavesOfType(type);
+		});
+	}
+
+	/**
+	 * Adds an editor suggest for the feature's lifetime. `key` must be unique
+	 * per suggest, such as the feature id.
+	 */
+	protected addEditorSuggest<T>(key: string, suggest: EditorSuggest<T>): void {
+		const { plugin, app } = this.ctx;
+		let delegates = suggestDelegates.get(plugin);
+		if (!delegates) {
+			delegates = new Map();
+			suggestDelegates.set(plugin, delegates);
+		}
+		let delegate = delegates.get(key);
+		if (!delegate) {
+			delegate = new SuggestDelegate(app);
+			delegates.set(key, delegate);
+			plugin.registerEditorSuggest(delegate);
+		}
+		const slot = delegate;
+		slot.current = suggest;
+		this.register(() => {
+			slot.current = null;
+			slot.close();
 		});
 	}
 
