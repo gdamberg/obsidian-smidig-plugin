@@ -1,4 +1,4 @@
-import { Platform } from 'obsidian';
+import { runOsascript } from '../osascript';
 import { EVENTKIT_SCRIPT } from './script';
 import type { DueParts, Reminder } from './reminder';
 
@@ -50,41 +50,14 @@ type Raw = {
 	reminders?: (Omit<Reminder, 'list'> & { list: Partial<CalendarInfo> })[];
 };
 
-/**
- * Runs the EventKit script. `child_process` is loaded here, not at the top of
- * the file, so a phone, where it doesn't exist, can still load the plugin.
- */
-let queue: Promise<unknown> = Promise.resolve();
-
-/** One script at a time, so the permission dialog is only ever asked once. */
-function runScript(args: string[]): Promise<Raw> {
-	const next = queue.then(() => runNow(args));
-	queue = next.catch(() => undefined);
-	return next;
-}
-
-function runNow(args: string[]): Promise<Raw> {
-	if (!Platform.isDesktop) {
-		return Promise.reject(new Error('Not available on mobile.'));
+/** Runs the EventKit script, which prints one line of JSON. */
+async function runScript(args: string[]): Promise<Raw> {
+	const out = await runOsascript(EVENTKIT_SCRIPT, args);
+	try {
+		return JSON.parse(out) as Raw;
+	} catch {
+		throw new Error(`Unexpected output: ${out.slice(0, 200)}`);
 	}
-	// `import()` is left as is by the bundler and can't find Node modules in Obsidian.
-	const { execFile } = require('child_process') as typeof import('child_process');
-	return new Promise((resolve, reject) => {
-		execFile(
-			'osascript',
-			['-l', 'JavaScript', '-e', EVENTKIT_SCRIPT, ...args],
-			// Long enough to answer the macOS permission dialog.
-			{ timeout: 130_000, maxBuffer: 16 * 1024 * 1024 },
-			(error, stdout, stderr) => {
-				if (error) return reject(new Error(stderr.trim() || error.message));
-				try {
-					resolve(JSON.parse(stdout) as Raw);
-				} catch {
-					reject(new Error(`Unexpected output: ${stdout.slice(0, 200)}`));
-				}
-			},
-		);
-	});
 }
 
 /** Events that overlap [start, end), as Date objects. Declined and cancelled ones are left out. */
