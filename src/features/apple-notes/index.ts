@@ -182,7 +182,7 @@ export const appleNotesFeature = defineFeature<AppleNotesSettings>({
 			items: [
 				{
 					name: 'Creating notes',
-					desc: 'Use the command Create Apple Note or the right-click menu. With text selected, the first line becomes the title. Without a selection, the whole note is used, without its properties. Headings, lists, emphasis, links and code are kept. Images, PDFs and other embedded files are left out. This only goes one way: Notes gets no link back to Obsidian. The text goes into Apple Notes and may sync to iCloud. The first time, macOS asks to let Obsidian control Notes.',
+					desc: 'Use the command Create Apple Note or the right-click menu. With text selected, the first line becomes the title. Without a selection, the whole note is used, without its properties. Headings, lists, emphasis, links and code are kept. Images, PDFs and other embedded files are left out, and highlights come as plain text. Tags arrive as plain text: in Notes, put the cursor after a tag and press Enter to make it a tag. This only goes one way: Notes gets no link back to Obsidian. The text goes into Apple Notes and may sync to iCloud. The first time, macOS asks to let Obsidian control Notes.',
 					render: () => undefined,
 				},
 				{
