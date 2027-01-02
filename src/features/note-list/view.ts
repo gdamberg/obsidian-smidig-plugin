@@ -21,6 +21,7 @@ import {
 	SortKey,
 } from './notes';
 import { hasAttachment, tagsOf, thumbnailOf } from './note-info';
+import { timed } from '../../core/timing';
 import { previewOf } from './preview';
 
 export const VIEW_TYPE = 'smidig-note-list';
@@ -287,7 +288,12 @@ export class NoteListView extends ItemView {
 		const focusedPath =
 			focused && this.spacer.contains(focused) ? focused.dataset.path : undefined;
 		this.bookmarked = bookmarkedPaths(this.app);
-		this.files = buildList(this.app, this.state, this.bookmarked);
+		this.files = timed(
+			'note list: build list',
+			() => buildList(this.app, this.state, this.bookmarked),
+			(files) =>
+				`${files.length} of ${this.app.vault.getMarkdownFiles().length} notes`,
+		);
 		this.filterButton.toggleClass('is-on', anyChipOn(this.state, this.app));
 		this.spacer.setCssProps({
 			'--smidig-notelist-total': `${this.files.length * ROW_HEIGHT}px`,
@@ -295,7 +301,7 @@ export class NoteListView extends ItemView {
 		for (const row of this.rows.values()) row.remove();
 		this.rows.clear();
 		this.emptyEl.toggle(this.files.length === 0);
-		this.renderWindow();
+		timed('note list: draw rows', () => this.renderWindow());
 		if (focusedPath) {
 			const index = this.files.findIndex((f) => f.path === focusedPath);
 			this.rows.get(index)?.focus({ preventScroll: true });
@@ -446,7 +452,8 @@ export class NoteListView extends ItemView {
 	private async loadPreview(file: TFile): Promise<string> {
 		const cached = this.previews.get(file.path);
 		if (cached && cached.mtime === file.stat.mtime) return cached.text;
-		const text = previewOf(await this.app.vault.cachedRead(file));
+		const content = await this.app.vault.cachedRead(file);
+		const text = timed('note list: build preview', () => previewOf(content));
 		this.previews.set(file.path, { mtime: file.stat.mtime, text });
 		return text;
 	}

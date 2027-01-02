@@ -6,6 +6,7 @@ import { linkedReferencesFeature } from './linked-references';
 import { naturalDatesFeature } from './natural-dates';
 import { noteListFeature } from './note-list';
 import { textExpansionFeature } from './text-expansion';
+import { performanceTimingFeature } from './performance-timing';
 import { togglePropertiesFeature } from './toggle-properties';
 
 /** Every feature, in the order shown in settings. Add new ones here. */
@@ -18,4 +19,5 @@ export const FEATURES: FeatureDefinition[] = [
 	emojiShortcodesFeature,
 	naturalDatesFeature,
 	textExpansionFeature,
+	performanceTimingFeature,
 ];
