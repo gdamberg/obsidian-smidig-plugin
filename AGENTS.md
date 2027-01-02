@@ -52,7 +52,7 @@ Follow these for every new feature. The mechanics are in the rules above.
 
 ### Dev workflow
 
-`manifest.json` has `minAppVersion` 1.15.0. The repo is symlinked into the test vault by `npm run dev:link` (needs `OBSIDIAN_TEST_VAULT`), and Hot Reload picks up `npm run dev` rebuilds. See `README.md`.
+`manifest.json` has `minAppVersion` 1.15.0. The repo is symlinked into the test vault by `npm run dev:link` (needs `OBSIDIAN_TEST_VAULT`), and Hot Reload picks up `npm run dev` rebuilds. See `DEVELOPMENT.md`.
 
 ## Environment & tooling
 
