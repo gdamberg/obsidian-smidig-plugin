@@ -25,6 +25,7 @@ class EmojiShortcodesFeature extends Feature<EmojiSettings> {
 
 export const emojiShortcodesFeature = defineFeature<EmojiSettings>({
 	id: 'emoji-shortcodes',
+	category: 'Writing',
 	name: 'Emoji shortcodes',
 	description:
 		'Type a colon and two letters, such as :smi, to pick an emoji. Recently used emoji come first.',

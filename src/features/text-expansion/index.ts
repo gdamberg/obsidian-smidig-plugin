@@ -28,6 +28,7 @@ class TextExpansionFeature extends Feature<TextExpansionSettings> {
 
 export const textExpansionFeature = defineFeature<TextExpansionSettings>({
 	id: 'text-expansion',
+	category: 'Writing',
 	name: 'Text expansion',
 	description:
 		'Type ;; and a keyword, such as ;;sig, to insert a snippet of your own text.',

@@ -1,3 +1,4 @@
+import type { Category } from './categories';
 import {
 	App,
 	Command,
@@ -69,6 +70,8 @@ export interface FeatureDefinition {
 	id: string;
 	name: string;
 	description: string;
+	/** The group it is listed under on the main settings page. */
+	category?: Category;
 	/** Whether the feature starts switched on for new users. Default: true. */
 	defaultEnabled?: boolean;
 	/**
@@ -93,6 +96,7 @@ export function defineFeature<S extends object = Record<string, never>>(def: {
 	id: string;
 	name: string;
 	description: string;
+	category?: Category;
 	defaultEnabled?: boolean;
 	trigger?(settings: S): string;
 	defaultSettings?: S;

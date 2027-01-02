@@ -59,6 +59,7 @@ class NoteListFeature extends Feature<NoteListSettings> {
 
 export const noteListFeature = defineFeature<NoteListSettings>({
 	id: 'note-list',
+	category: 'Sidebar and views',
 	name: 'Note list',
 	description:
 		'A sidebar list of your notes with a preview, tags and thumbnail for each, like Apple Notes or Bear.',

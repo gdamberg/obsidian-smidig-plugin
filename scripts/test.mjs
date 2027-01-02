@@ -36,6 +36,7 @@ try {
 		target: 'node24',
 		sourcemap: 'inline',
 		logLevel: 'warning',
+		define: { __DEV__: 'true' },
 		alias: { obsidian: join(root, 'scripts', 'obsidian-stub.mjs') },
 		// The stub imports moment, which is a package, not source.
 		external: ['moment'],

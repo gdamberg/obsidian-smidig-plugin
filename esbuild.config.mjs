@@ -37,6 +37,9 @@ const context = await esbuild.context({
 	logLevel: 'info',
 	sourcemap: prod ? false : 'inline',
 	treeShaking: true,
+	// True for `npm run dev`, false in every production build (releases too).
+	// Code behind `if (__DEV__)` is removed from production bundles.
+	define: { __DEV__: String(!prod) },
 	outfile: 'main.js',
 	minify: prod,
 });

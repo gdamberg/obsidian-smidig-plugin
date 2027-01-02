@@ -40,8 +40,10 @@ class PerformanceTimingFeature extends Feature {
 	}
 }
 
-export const performanceTimingFeature = defineFeature({
+// Marked pure so the bundler can drop the whole feature from production builds.
+export const performanceTimingFeature = /* @__PURE__ */ defineFeature({
 	id: 'performance-timing',
+	category: 'Developer',
 	name: 'Performance timing',
 	description:
 		'Logs how long the note list and linked references take to update, in the developer console. For testing large vaults.',
