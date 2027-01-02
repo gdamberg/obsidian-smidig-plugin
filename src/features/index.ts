@@ -6,6 +6,7 @@ import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
 import { naturalDatesFeature } from './natural-dates';
 import { noteListFeature } from './note-list';
+import { remindersFeature } from './reminders';
 import { textExpansionFeature } from './text-expansion';
 import { performanceTimingFeature } from './performance-timing';
 import { togglePropertiesFeature } from './toggle-properties';
@@ -21,6 +22,7 @@ export const FEATURES: FeatureDefinition[] = [
 	naturalDatesFeature,
 	textExpansionFeature,
 	embedSizeFeature,
+	remindersFeature,
 	// For developers only: left out of production builds, so releases don't show it.
 	...(__DEV__ ? [performanceTimingFeature] : []),
 ];

@@ -215,6 +215,62 @@ If your plugin does not need CSS, delete this file.
 	font-size: var(--font-ui-smaller);
 }
 
+.smidig-calendar-events-reminders {
+	margin-top: var(--size-4-3);
+}
+
+.smidig-calendar-events-section {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	margin-bottom: var(--size-2-3);
+}
+
+.smidig-calendar-events-reminder {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-2-3) var(--size-4-1);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.smidig-calendar-events-reminder:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+/* The circle of a reminder. The list colour is mixed with transparency, so it tints the circle and doesn't shout. */
+.smidig-calendar-events-ring {
+	--smidig-ring: color-mix(in srgb, var(--smidig-list-color, var(--text-faint)) 55%, transparent);
+	flex: 0 0 var(--size-4-4);
+	width: var(--size-4-4);
+	height: var(--size-4-4);
+	margin-top: var(--size-2-1);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: var(--border-width) solid var(--smidig-ring);
+	border-radius: 50%;
+	color: var(--smidig-ring);
+}
+
+.smidig-calendar-events-reminder.is-done .smidig-calendar-events-ring {
+	background-color: color-mix(in srgb, var(--smidig-list-color, var(--text-faint)) 18%, transparent);
+}
+
+.smidig-calendar-events-ring svg {
+	width: var(--size-4-3);
+	height: var(--size-4-3);
+}
+
+.smidig-calendar-events-reminder.is-done .smidig-calendar-events-title {
+	color: var(--text-faint);
+	text-decoration: line-through;
+}
+
+.smidig-calendar-events-reminder.is-overdue .smidig-calendar-events-time {
+	color: var(--text-error);
+}
+
 .smidig-calendar-modal-meta {
 	color: var(--text-muted);
 }
@@ -623,4 +679,30 @@ If your plugin does not need CSS, delete this file.
 .smidig-snippets-row textarea {
 	flex: 1;
 	resize: vertical;
+}
+
+.smidig-reminder-modal-wide {
+	width: 100%;
+}
+
+.smidig-reminder-modal-bad {
+	color: var(--text-error);
+}
+
+.smidig-reminder-modal-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-reminder-modal-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-reminders-choice {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin-top: var(--size-4-1);
 }

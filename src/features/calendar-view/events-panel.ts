@@ -1,7 +1,9 @@
-import { setIcon, type App } from 'obsidian';
+import { moment, setIcon, type App } from 'obsidian';
 import { EventModal, timeText } from './event-modal';
-import { CalendarEvent, calendarColor, readEvents } from './eventkit';
+import { CalendarEvent, calendarColor, readEvents, readReminders } from '../../core/eventkit/eventkit';
 import type { Moment } from './month';
+import { reminderLink } from '../../core/eventkit/reminder';
+import { type ReminderRow, remindersForDay } from './reminders';
 
 const CLS = 'smidig-calendar-events';
 
@@ -9,6 +11,12 @@ const CLS = 'smidig-calendar-events';
 export interface PanelHost {
 	/** Ids of the calendars the user switched off. */
 	hiddenCalendars(): string[];
+	/** Whether to list the day's reminders. */
+	showReminders(): boolean;
+	/** Ids of the reminder lists the user switched off. */
+	hiddenReminderLists(): string[];
+	showOverdueReminders(): boolean;
+	showCompletedReminders(): boolean;
 	/** Writes one event into the daily note for `day`. */
 	addEvent(event: CalendarEvent, day: Moment): Promise<void>;
 }
@@ -61,12 +69,78 @@ export class EventsPanel {
 						? 'Obsidian is not allowed to read your calendar. Allow it in System Settings → Privacy & Security → Calendars.'
 						: `Could not read your calendar. ${result.detail ?? ''}`,
 			});
+			// Reminders have their own permission, so they can still work.
+			if (this.host.showReminders()) void this.loadReminders(shown, run);
 			return;
 		}
 		const hidden = new Set(this.host.hiddenCalendars());
 		const events = result.events.filter((e) => !hidden.has(e.calendar.id));
 		this.header(shown);
 		this.renderEvents(events, shown);
+		if (this.host.showReminders()) void this.loadReminders(shown, run);
+	}
+
+	/**
+	 * Adds the reminders below the events. They load after the events, so a
+	 * slow answer or a missing permission never holds the events back.
+	 */
+	private async loadReminders(shown: Moment, run: number): Promise<void> {
+		const section = this.el.createDiv({ cls: `${CLS}-reminders` });
+		section.createDiv({ cls: `${CLS}-section`, text: 'Reminders' });
+		const note = section.createDiv({ cls: `${CLS}-note`, text: 'Loading reminders…' });
+
+		const start = shown.clone().startOf('day').toDate();
+		const end = shown.clone().add(1, 'day').startOf('day').toDate();
+		const overdue = this.host.showOverdueReminders();
+		// Earlier reminders only appear on today, so other days don't need them fetched.
+		const fetchOverdue = overdue && shown.isSame(moment(), 'day');
+		const completed = this.host.showCompletedReminders();
+		const result = await readReminders(start, end, fetchOverdue, completed);
+		if (run !== this.run) return;
+
+		if (!result.ok) {
+			note.setText(
+				result.reason === 'access'
+					? 'Obsidian is not allowed to read your reminders. Allow it in System Settings → Privacy & Security → Reminders.'
+					: `Could not read your reminders. ${result.detail ?? ''}`,
+			);
+			return;
+		}
+		const rows = remindersForDay(result.reminders, {
+			start,
+			end,
+			now: new Date(),
+			showOverdue: overdue,
+			showCompleted: completed,
+			hiddenLists: this.host.hiddenReminderLists(),
+		});
+		if (rows.length === 0) {
+			note.setText('No reminders.');
+			return;
+		}
+		note.remove();
+		for (const row of rows) this.renderReminder(section, row);
+	}
+
+	private renderReminder(parent: HTMLElement, { reminder, overdue }: ReminderRow): void {
+		const row = parent.createDiv({ cls: `${CLS}-reminder` });
+		row.toggleClass('is-done', reminder.completed);
+		row.toggleClass('is-overdue', overdue);
+		const ring = row.createDiv({ cls: `${CLS}-ring` });
+		// The styles tone the list colour down, so it only tints the circle.
+		ring.setCssProps({ '--smidig-list-color': calendarColor(reminder.list) });
+		if (reminder.completed) setIcon(ring, 'check');
+		const text = row.createDiv({ cls: `${CLS}-text` });
+		text.createDiv({ cls: `${CLS}-title`, text: reminder.title });
+		const due = moment.unix(reminder.due);
+		const when = reminder.hasTime ? due.format('LT') : 'All day';
+		text.createDiv({
+			cls: `${CLS}-time`,
+			// An earlier day needs its date, or "All day" says nothing.
+			text: overdue && !due.isSame(moment(), 'day') ? `${due.format('D MMM')}, ${when}` : when,
+		});
+		// Opens the reminder in the Reminders app. Nothing is changed here.
+		row.onClickEvent(() => activeWindow.open(reminderLink(reminder.id)));
 	}
 
 	/** Clears the panel and writes the day heading, with a refresh button. */

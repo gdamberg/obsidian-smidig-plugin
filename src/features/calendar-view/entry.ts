@@ -1,5 +1,5 @@
 import { moment } from 'obsidian';
-import type { CalendarEvent } from './eventkit';
+import type { CalendarEvent } from '../../core/eventkit/eventkit';
 import { findMeetingLink } from './meeting-link';
 import { plainNotes } from './notes-text';
 
