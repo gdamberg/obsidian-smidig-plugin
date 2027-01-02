@@ -21,6 +21,7 @@ import {
 	SortKey,
 } from './notes';
 import { hasAttachment, tagsOf, thumbnailOf } from './note-info';
+import { timed } from '../../core/timing';
 import { previewOf } from './preview';
 import { samePaths, sameSet } from './same-list';
 
@@ -301,7 +302,12 @@ export class NoteListView extends ItemView {
 	/** With `keepIfSame`, does nothing to the rows when the list is unchanged. */
 	private rebuild(keepIfSame = false): void {
 		const bookmarked = bookmarkedPaths(this.app);
-		const files = buildList(this.app, this.state, bookmarked);
+		const files = timed(
+			'note list: build list',
+			() => buildList(this.app, this.state, bookmarked),
+			(found) =>
+				`${found.length} of ${this.app.vault.getMarkdownFiles().length} notes`,
+		);
 		if (keepIfSame && samePaths(files, this.files) && sameSet(bookmarked, this.bookmarked)) {
 			return;
 		}
@@ -319,7 +325,7 @@ export class NoteListView extends ItemView {
 		for (const row of this.rows.values()) row.remove();
 		this.rows.clear();
 		this.emptyEl.toggle(this.files.length === 0);
-		this.renderWindow();
+		timed('note list: draw rows', () => this.renderWindow());
 		if (focusedPath) {
 			const index = this.files.findIndex((f) => f.path === focusedPath);
 			this.rows.get(index)?.focus({ preventScroll: true });
@@ -474,7 +480,8 @@ export class NoteListView extends ItemView {
 	private async loadPreview(file: TFile): Promise<string> {
 		const cached = this.previews.get(file.path);
 		if (cached && cached.mtime === file.stat.mtime) return cached.text;
-		const text = previewOf(await this.app.vault.cachedRead(file));
+		const content = await this.app.vault.cachedRead(file);
+		const text = timed('note list: build preview', () => previewOf(content));
 		this.previews.set(file.path, { mtime: file.stat.mtime, text });
 		return text;
 	}

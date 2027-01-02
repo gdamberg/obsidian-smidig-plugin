@@ -1,8 +1,12 @@
 import type { FeatureDefinition } from '../core/feature';
 import { calendarViewFeature } from './calendar-view';
+import { emojiShortcodesFeature } from './emoji-shortcodes';
 import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
+import { naturalDatesFeature } from './natural-dates';
 import { noteListFeature } from './note-list';
+import { textExpansionFeature } from './text-expansion';
+import { performanceTimingFeature } from './performance-timing';
 import { togglePropertiesFeature } from './toggle-properties';
 
 /** Every feature, in the order shown in settings. Add new ones here. */
@@ -12,4 +16,8 @@ export const FEATURES: FeatureDefinition[] = [
 	noteListFeature,
 	togglePropertiesFeature,
 	calendarViewFeature,
+	emojiShortcodesFeature,
+	naturalDatesFeature,
+	textExpansionFeature,
+	performanceTimingFeature,
 ];

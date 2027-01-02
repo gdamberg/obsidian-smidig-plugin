@@ -13,7 +13,10 @@
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"allowSyntheticDefaultImports": true,
-		"lib": ["ES2021", "DOM"]
+		"lib": ["ES2021", "DOM"],
+		"paths": {
+			"chrono-node/en": ["./node_modules/chrono-node/dist/esm/locales/en/index.d.ts"]
+		}
 	},
 	"include": ["src/**/*.ts"]
 }
