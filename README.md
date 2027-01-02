@@ -1,155 +1,113 @@
-# Obsidian Sample Plugin
+# Smidig
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+Modular tools for your Obsidian vault. Switch each feature on or off in **Settings → Smidig**.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+Requires Obsidian 1.15.0 or newer. Features marked **macOS** do nothing on other platforms.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+## Features
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+### Sidebar and views
 
-## Development requirements
+| Feature | What it does |
+| --- | --- |
+| **Calendar view** (macOS) | A month calendar in the sidebar that opens or creates daily notes, shows your events and, optionally, reminders, and writes events into the daily note. |
+| **Note list** | A sidebar list of your notes with preview, tags and thumbnail, plus search, sorting and filters. |
 
-- [Node.js](https://nodejs.org) 24 or newer and npm
-- [Obsidian](https://obsidian.md) with a vault to test in
-- The [Hot Reload](https://github.com/pjeby/hot-reload) community plugin, installed and enabled in that test vault
-- `OBSIDIAN_TEST_VAULT` set to the absolute path of the test vault. The repo's `mise.toml` sets it if you use [mise](https://mise.jdx.dev), but any way of exporting it works.
+### Writing
 
-## Development workflow
+| Feature | What it does |
+| --- | --- |
+| **Browser link** (macOS) | Inserts a link to the front tab in Safari, Google Chrome, Arc or Brave. |
+| **Embed size** | Sets an image or PDF embed to small, medium or large. |
+| **Emoji shortcodes** | Type `:` and at least two characters, such as `:smi`, to pick an emoji. |
+| **Natural dates** | Type `@today`, `@tomorrow` or `@next friday` to insert the date. English only. |
+| **Text expansion** | Type `;;` and a keyword to insert your own snippet. |
 
-One-time setup:
+### Note details
 
-1. Run `npm install`.
-2. Run `npm run dev:link`. This symlinks the repo to `$OBSIDIAN_TEST_VAULT/.obsidian/plugins/smidig`. It refuses to overwrite an existing folder that isn't already a link to this repo.
-3. In the test vault, enable **Smidig** in **Settings → Community plugins**.
+| Feature | What it does |
+| --- | --- |
+| **Apple Notes** (macOS) | Sends a note or selected text to Apple Notes, keeping its formatting. |
+| **Last edited** | Shows when the open note was last edited. |
+| **Linked references** | Shows backlinks at the bottom of each note, with the surrounding paragraph. |
+| **Reminders** (macOS) | Creates an Apple reminder from a note or selected text, linked back to the note. |
+| **Toggle properties** | Shows or hides properties in the current note. |
 
-Build loop:
+## Install
 
-1. Run `npm run dev`. esbuild rebuilds `main.js` at the repo root on every save, with inline sourcemaps.
-2. Edit files under `src/`. Hot Reload reloads the plugin in the vault after each rebuild. If it doesn't, add an empty `.hotreload` file to the repo root.
-3. Before pushing, run `npm run build` (type check and production bundle), `npm run lint` and `npm test`.
+With [BRAT](https://github.com/TfTHacker/obsidian42-brat), add `gdamberg/obsidian-smidig-plugin`.
 
-`npm test` runs the unit tests, which are the `*.test.ts` files next to the code. They cover the logic that doesn't need Obsidian. Everything that does is checked by hand in the test vault.
+To install by hand, download `main.js`, `manifest.json` and `styles.css` from a [release](https://github.com/gdamberg/obsidian-smidig-plugin/releases) into `<your vault>/.obsidian/plugins/smidig/`, then enable **Smidig** in **Settings → Community plugins**.
 
-Plugin settings are saved to `data.json` in the repo root because of the symlink. It is gitignored.
+## Before you start
 
-## Releasing
+- **Calendar view** needs the core **Daily notes** plugin.
+- **Linked references** needs **Backlinks in document** turned off in the core Backlinks plugin.
+- The **Bookmarked** filter in the note list needs the core **Bookmarks** plugin.
 
-From `main`, with a clean working tree:
+## Using the features
 
-```
-npm run release -- minor      # or patch, major, or an exact version like 0.2.0
-```
+Commands are in the command palette. You can give them hotkeys in **Settings → Hotkeys**.
 
-The script checks that you are on an up-to-date `main`, runs the build and lint, bumps the version in `package.json`, `manifest.json` and `versions.json`, commits, tags (no `v` prefix), asks for confirmation and pushes. Add `--dry-run` to only run the checks, or `--yes` to skip the question. For the very first release, when the current version has no tag yet, it only creates the tag.
+### Calendar view
 
-The tag starts the **Release Obsidian plugin** workflow, which builds the plugin and creates a **draft** release. Publish that draft on GitHub to make it available to Obsidian and BRAT.
+Run **Open calendar** or select the calendar icon in the ribbon. Select a day to open its daily note. Select an event to see its details, join a video call or choose **Create event note**, which writes the event into that day's note.
 
-## First time developing plugins?
+To change how events are written, open the **Event notes** page in the Calendar view settings. There you can also use your own note as the template.
 
-Quick starting guide for new plugin devs:
+### Note list
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+Run **Open note list** or **Search the note list**. The search box matches note names and paths, not note text.
 
-## Releasing new releases
+| Search | Finds |
+| --- | --- |
+| `"two words"` | the phrase |
+| `#tag` | notes with the tag or a nested tag |
+| `folder:name` | notes in that folder and its subfolders |
+| `is:todo` | notes with open tasks |
+| `-term` | everything except matches |
 
-This template includes a GitHub Actions workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml), that builds your plugin and drafts a release whenever you push a tag.
+Save searches you use often as **named filters** in the settings.
 
-- If your new release needs a newer version of Obsidian, update `minAppVersion` in `manifest.json` first.
-- Run `npm version patch`, `npm version minor` or `npm version major`. This bumps the version in `package.json` and `manifest.json`, and adds the new version to `versions.json` so older versions of Obsidian can download a compatible older version of your plugin.
-- `npm version` also commits these changes and tags the commit with the new version, such as `1.0.1`, so you don't need to create the tag yourself. The tag has no `v` prefix, because `.npmrc` sets `tag-version-prefix=""`.
-- Push the commit and the tag, for example `git push` and then `git push origin 1.0.1`.
-- The workflow then builds `main.js`, creates a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) for `main.js` and `styles.css` (if present), and creates a draft GitHub release with `manifest.json`, `main.js` and `styles.css` attached.
-- Open the draft on your repo's Releases page, add release notes, and publish it.
+### Writing shortcuts
 
-Users can check that a release file was built by your workflow from your repository with `gh attestation verify main.js --repo <owner>/<repo>`. Artifact attestations are available for public repositories.
+Natural dates and text expansion triggers must start a line or follow a space. You can change both triggers and the date formats in the settings.
 
-If you do not use GitHub Actions, you can release by hand instead:
+Add snippets under **Settings → Smidig → Text expansion**. Snippets can contain `{{date}}`, `{{time}}`, `{{title}}` and `$0` (where the cursor ends up).
 
-- Update the version in `manifest.json` and add it to `versions.json` (or run `npm version` as above).
-- Run `npm run build`.
-- Create a new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+### Embed size
 
-## Adding your plugin to the community plugin list
+Right-click an embed, or put the cursor on it and run **Set embed size to small**, **medium** or **large**. Set the pixel sizes in the settings.
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+### Browser link
 
-## How to use
+Run **Insert link to current browser tab**. Selected text becomes the link text. Choose the browser in the settings.
 
-- Clone this repo.
-- Make sure your NodeJS is at least v24 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+### Apple Notes and Reminders
 
-## Manually installing the plugin
+Run **Create Apple Note** or **Create reminder**, or use the right-click menu. Smidig saves a link to the new item in the note's properties, and an icon in the note header opens it. Apple Notes does not link back to Obsidian.
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+### Toggle properties
 
-## Improve code quality with eslint
+Select the eye icon at the top of the note, or run **Show or hide properties in the current note**.
 
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
+## Privacy and permissions
 
-## Document your code with TSDoc
+The macOS features ask for permission the first time they need it. You can change this in **System Settings → Privacy & Security**.
 
-- The sample code documents its classes, functions and settings with [TSDoc](https://tsdoc.org/) comments (`/** ... */`).
-- Your editor shows these comments when you hover over a name or pick it from autocomplete, the same way it shows the documentation in `obsidian.d.ts`.
-- You can document your own code the same way if you like. It is optional, and most helpful where a name alone does not explain what something does.
+| Feature | Access |
+| --- | --- |
+| Calendar view | Reads your calendars, and your reminders if **Show reminders** is on. |
+| Apple Notes | Controls Notes to read folders and to create and open notes. |
+| Reminders | Reads your lists and creates reminders. |
+| Browser link | Reads the title and address of the front tab. |
 
-## Funding URL
+Text you send to Apple Notes or Reminders may sync to iCloud. A reminder's link back includes your vault name and the note path.
 
-You can include funding URLs where people who use your plugin can financially support it.
+## Development
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+See [DEVELOPMENT.md](DEVELOPMENT.md).
 
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
-```
+## License
 
-If you have multiple URLs, you can also do:
-
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
-```
-
-## API Documentation
-
-See https://docs.obsidian.md
-
-## Contributing to this sample plugin
-
-Only collaborators can open pull requests in this repository. To propose a change:
-
-1. Fork the repository and commit the change on a branch in your fork.
-2. [Open an issue](https://github.com/obsidianmd/obsidian-sample-plugin/issues/new) that explains the change and why it is needed, and links your branch or commit.
-3. A maintainer reviews the proposal and, if it is accepted, lands the change.
-
-If you created your plugin from this template, remove this section from your README.
+[MIT](LICENSE)
