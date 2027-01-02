@@ -37,6 +37,7 @@ export interface PersistedState {
 	namedOn: string[];
 	filters: NamedFilter[];
 	pinBookmarked: boolean;
+	images: 'thumbnail' | 'icon';
 }
 
 export interface NoteListHost {
@@ -443,11 +444,12 @@ export class NoteListView extends ItemView {
 		// The line stays, so rows with and without tags are the same height.
 		if (tags.length > 0) setIcon(meta.createSpan({ cls: `${CLS}-tag-icon` }), 'tag');
 		meta.createSpan({ cls: `${CLS}-tags`, text: tags.join('  ') });
-		if (hasAttachment(this.app, file)) {
+		const imagesAsThumbnail = this.host.settings().images === 'thumbnail';
+		if (hasAttachment(this.app, file, !imagesAsThumbnail)) {
 			setIcon(meta.createSpan({ cls: `${CLS}-clip` }), 'paperclip');
 		}
 
-		const thumb = thumbnailOf(this.app, file);
+		const thumb = imagesAsThumbnail ? thumbnailOf(this.app, file) : null;
 		if (thumb) {
 			row.addClass('has-thumb');
 			row.createEl('img', {

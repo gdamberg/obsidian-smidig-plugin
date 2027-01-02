@@ -51,9 +51,12 @@ export function thumbnailOf(app: App, file: TFile): TFile | null {
 	);
 }
 
-/** True if the note embeds or links to a file that isn't a note or an image. */
-export function hasAttachment(app: App, file: TFile): boolean {
+/**
+ * True if the note embeds or links to a file that isn't a note. Images only
+ * count with `includeImages`, for when they get an icon, not a thumbnail.
+ */
+export function hasAttachment(app: App, file: TFile, includeImages = false): boolean {
 	return attachmentsOf(app, file).some(
-		(f) => !IMAGE.has(f.extension.toLowerCase()),
+		(f) => includeImages || !IMAGE.has(f.extension.toLowerCase()),
 	);
 }
