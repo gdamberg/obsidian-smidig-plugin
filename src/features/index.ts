@@ -21,5 +21,6 @@ export const FEATURES: FeatureDefinition[] = [
 	naturalDatesFeature,
 	textExpansionFeature,
 	embedSizeFeature,
-	performanceTimingFeature,
+	// For developers only: left out of production builds, so releases don't show it.
+	...(__DEV__ ? [performanceTimingFeature] : []),
 ];

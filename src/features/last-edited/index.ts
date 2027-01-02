@@ -114,6 +114,7 @@ class LastEditedFeature extends Feature<LastEditedSettings> {
 
 export const lastEditedFeature = defineFeature<LastEditedSettings>({
 	id: 'last-edited',
+	category: 'Note details',
 	name: 'Last edited',
 	description: 'Shows when the open note was last edited.',
 	defaultSettings: { placement: 'status-bar', format: 'relative' },

@@ -191,6 +191,7 @@ class LinkedReferencesFeature extends Feature<LinkedReferencesSettings> {
 
 export const linkedReferencesFeature = defineFeature<LinkedReferencesSettings>({
 	id: 'linked-references',
+	category: 'Note details',
 	name: 'Linked references',
 	description:
 		'Shows backlinks at the bottom of each note, with the paragraph around each link. Replaces "Backlinks in document", so turn that off first.',

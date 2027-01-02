@@ -54,6 +54,7 @@ class CalendarFeature extends Feature<CalendarSettings> {
 
 export const calendarViewFeature = defineFeature<CalendarSettings>({
 	id: 'calendar-view',
+	category: 'Sidebar and views',
 	name: 'Calendar view',
 	description:
 		'A month calendar in the sidebar that opens and creates your daily notes. macOS only.',

@@ -9,7 +9,9 @@ import {
 	SettingGroupItem,
 } from 'obsidian';
 import type SmidigPlugin from '../main';
+import { groupByCategory } from './categories';
 import type {
+	FeatureDefinition,
 	FeatureRenderSetting,
 	FeatureSettingItem,
 	FeatureSettingsApi,
@@ -37,34 +39,34 @@ export class SmidigSettingTab extends PluginSettingTab {
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const { features } = this.plugin;
-		const items: SettingGroupItem[] = [];
+		return groupByCategory(features.definitions).map(
+			({ heading, items }): SettingDefinitionGroup => ({
+				type: 'group',
+				heading,
+				items: items.map((def) => this.rowFor(def)),
+			}),
+		);
+	}
 
-		for (const def of features.definitions) {
-			const toggle: SettingDefinition = {
-				name: def.settings?.length
-					? `Enable ${def.name.toLowerCase()}`
-					: def.name,
-				desc: def.description,
-				control: { type: 'toggle', key: `${def.id}.${ENABLED}` },
-			};
+	/** A toggle for a toggle-only feature, else a link to its subpage. */
+	private rowFor(def: FeatureDefinition): SettingGroupItem {
+		const { features } = this.plugin;
+		const toggle: SettingDefinition = {
+			name: def.settings?.length ? `Enable ${def.name.toLowerCase()}` : def.name,
+			desc: def.description,
+			control: { type: 'toggle', key: `${def.id}.${ENABLED}` },
+		};
+		if (!def.settings?.length) return toggle;
 
-			if (!def.settings?.length) {
-				items.push(toggle);
-				continue;
-			}
-
-			// A feature with settings gets a subpage holding its toggle and rows,
-			// which keeps the main page short.
-			items.push({
-				type: 'page',
-				name: def.name,
-				desc: def.description,
-				displayValue: () => (features.isEnabled(def.id) ? 'On' : 'Off'),
-				items: [toggle, ...def.settings.map((item) => this.scope(def.id, item))],
-			});
-		}
-
-		return [{ type: 'group', heading: 'Features', items }];
+		// A feature with settings gets a subpage holding its toggle and rows,
+		// which keeps the main page short.
+		return {
+			type: 'page',
+			name: def.name,
+			desc: def.description,
+			displayValue: () => (features.isEnabled(def.id) ? 'On' : 'Off'),
+			items: [toggle, ...def.settings.map((item) => this.scope(def.id, item))],
+		};
 	}
 
 	getControlValue(key: string): unknown {

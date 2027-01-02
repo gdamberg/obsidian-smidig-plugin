@@ -21,7 +21,7 @@ src/
     feature-manager.ts    # owns running features, enable/disable, per-feature settings access
     settings-tab.ts       # declarative settings tab built from the feature definitions
   features/
-    index.ts              # FEATURES: the one list of all features (settings order = list order)
+    index.ts              # FEATURES: the one list of all features (the order of the list only matters for the Other group)
     <feature-id>/index.ts # one folder per feature; private helpers (modals, settings) stay inside
 ```
 
@@ -30,7 +30,7 @@ src/
 - **A feature is an Obsidian `Component`.** Switching it on creates a fresh instance and calls `plugin.addChild()`; switching it off calls `removeChild()`, which unloads it. Never reuse an instance after it unloaded.
 - **Use the feature's own `register*` helpers** (`registerEvent`, `registerDomEvent`, `registerInterval`, `register`), never the plugin's. The plugin's last until the whole plugin unloads, so they would leak when a feature is toggled off.
 - **Use the `Feature` helpers** `addCommand`, `addRibbonIcon` and `addStatusBarItem`. Obsidian can't remove commands at runtime, so `addCommand` wraps the callbacks to hide the command while the feature is off. The other two remove their element on unload. Command ids stay stable.
-- **Declare features with `defineFeature({ id, name, description, defaultEnabled?, defaultSettings?, settings?, create })`** and list them in `features/index.ts`. Adding a feature means one folder plus one line there. A feature's `id` is its settings key: never rename it after release.
+- **Declare features with `defineFeature({ id, name, description, category?, defaultEnabled?, defaultSettings?, settings?, create })`** and list them in `features/index.ts`. Adding a feature means one folder plus one line there, and a `category` from `core/categories.ts`. A feature only for developers goes in the list behind `__DEV__` (true for `npm run dev`, false in every production build, releases included), so it is not shipped. A feature's `id` is its settings key: never rename it after release.
 - **Defaults:** `defaultEnabled` is true unless set; set it to false only for a feature that should start off. Features that only need a toggle omit `defaultSettings` and `settings`.
 - **Settings storage** in `data.json` is `{ features: { [id]: { enabled, settings } } }`. `resolveSettings()` fills in defaults per feature, so new features and new settings never break an existing file, and it keeps state for unknown ids.
 - **Settings UI is declarative** (Obsidian 1.13+ `getSettingDefinitions()`), so every row is searchable. A feature lists its rows in `defineFeature({ settings })` as data, with plain control keys such as `text`. The tab turns them into `<id>.settings.<key>` and puts them on a subpage of their own, together with the feature's on/off toggle, so the main page stays short. The main page shows the subpage link with On or Off. The rows are hidden while the feature is off. Toggle-only features have no subpage and keep their toggle on the main page. Rows live on the definition, not the instance, because an instance only exists while the feature is on. Don't add imperative `display()` code.
@@ -42,7 +42,7 @@ src/
 
 Follow these for every new feature. The mechanics are in the rules above.
 
-- **Keep the main settings page short.** It has one entry per feature and nothing else.
+- **Keep the main settings page short.** It has one entry per feature and nothing else. The entries are grouped under a few headings (`core/categories.ts`), so pick a `category` for a new feature. A feature without one lands under Other, and a new heading is added in that one file.
 - **Toggle-only feature:** its on/off toggle sits on the main page.
 - **Feature with settings:** it appears on the main page as a link to its own subpage, showing On or Off. The subpage starts with the feature's on/off toggle, followed by all of its settings. Don't scatter a feature's settings across pages or leave its toggle on the main page.
 - **Settings appear only while the feature is on.** The toggle itself always stays visible.

@@ -158,6 +158,7 @@ class TogglePropertiesFeature extends Feature {
 
 export const togglePropertiesFeature = defineFeature({
 	id: 'toggle-properties',
+	category: 'Note details',
 	name: 'Toggle properties',
 	description: 'Adds a button to show or hide properties in the current note. You can also assign a hotkey to it.',
 	create: (ctx) => new TogglePropertiesFeature(ctx),

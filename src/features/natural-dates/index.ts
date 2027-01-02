@@ -22,6 +22,7 @@ class NaturalDatesFeature extends Feature<NaturalDatesSettings> {
 
 export const naturalDatesFeature = defineFeature<NaturalDatesSettings>({
 	id: 'natural-dates',
+	category: 'Writing',
 	name: 'Natural dates',
 	description:
 		'Type @today, @tomorrow or @next friday to insert that date.',

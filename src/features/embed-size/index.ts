@@ -191,6 +191,7 @@ class EmbedSizeFeature extends Feature<EmbedSizeSettings> {
 
 export const embedSizeFeature = defineFeature<EmbedSizeSettings>({
 	id: 'embed-size',
+	category: 'Writing',
 	name: 'Embed size',
 	description:
 		'Set an image or PDF embed to small, medium or large from the right-click menu or the command palette, like View as in Apple Notes.',
