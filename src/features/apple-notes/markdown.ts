@@ -105,6 +105,46 @@ function renderList(lines: string[]): string {
 	return html;
 }
 
+/** The cells of a table row, split at pipes that aren't escaped. */
+function cellsOf(row: string): string[] {
+	const cells: string[] = [];
+	let cell = '';
+	for (let i = 0; i < row.length; i++) {
+		const ch = row[i] ?? '';
+		if (ch === '\\' && row[i + 1] === '|') {
+			cell += '|';
+			i++;
+		} else if (ch === '|') {
+			cells.push(cell.trim());
+			cell = '';
+		} else {
+			cell += ch;
+		}
+	}
+	cells.push(cell.trim());
+	// The row starts and ends with a pipe, which leaves an empty cell at each end.
+	const text = row.trim();
+	if (text.startsWith('|')) cells.shift();
+	if (text.endsWith('|') && !text.endsWith('\\|')) cells.pop();
+	return cells;
+}
+
+/** A real Notes table. The first row is bold when a separator row follows it, as in Markdown. */
+function renderTable(rows: string[]): string {
+	const cells = rows.map(cellsOf);
+	const hasHeader = cells.length > 1 && (cells[1] ?? []).every((c) => /^:?-+:?$/.test(c));
+	const body = cells.filter((_, index) => !(hasHeader && index === 1));
+	const width = Math.max(...body.map((row) => row.length));
+	const tr = body.map((row, index) => {
+		const tds = Array.from({ length: width }, (_, col) => {
+			const text = inline(row[col] ?? '');
+			return `<td>${hasHeader && index === 0 && text ? `<b>${text}</b>` : text}</td>`;
+		});
+		return `<tr>${tds.join('')}</tr>`;
+	});
+	return `<table><tbody>${tr.join('')}</tbody></table>`;
+}
+
 function renderBlocks(lines: string[]): string {
 	let html = '';
 	let i = 0;
@@ -187,14 +227,12 @@ function renderBlocks(lines: string[]): string {
 
 		if (line.trimStart().startsWith('|')) {
 			flush();
-			// A table: Notes can't be given one here, so each row is a line of cells.
+			const rows: string[] = [];
 			while (i < lines.length && (lines[i] ?? '').trimStart().startsWith('|')) {
-				const row = (lines[i] ?? '').trim().replace(/^\||\|$/g, '');
-				if (!/^[\s|:-]+$/.test(row)) {
-					html += `<div>${row.split('|').map((c) => inline(c.trim())).join(' | ')}</div>`;
-				}
+				rows.push(lines[i] ?? '');
 				i++;
 			}
+			html += renderTable(rows);
 			continue;
 		}
 

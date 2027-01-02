@@ -104,8 +104,20 @@ describe('blocks', () => {
 		assert.equal(html('- a - b'), '<ul><li>a - b</li></ul>');
 	});
 
-	it('flattens a table to lines and leaves out the separator row', () => {
-		assert.equal(html('| a | b |\n|---|:-:|\n| 1 | **2** |'), '<div>a | b</div><div>1 | <b>2</b></div>');
+	it('makes a real table, with the header row in bold', () => {
+		assert.equal(
+			html('| a | b |\n|---|:-:|\n| 1 | **2** |'),
+			'<table><tbody><tr><td><b>a</b></td><td><b>b</b></td></tr><tr><td>1</td><td><b>2</b></td></tr></tbody></table>',
+		);
+	});
+
+	it('makes a table without a header row, pads short rows and keeps escaped pipes', () => {
+		assert.equal(html('| a | b |\n| c |'), '<table><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td></td></tr></tbody></table>');
+		assert.equal(html('| a \\| b |\n|---|'), '<table><tbody><tr><td><b>a | b</b></td></tr></tbody></table>');
+	});
+
+	it('ends a table at the first line that is not a row', () => {
+		assert.equal(html('| a |\n|---|\n| 1 |\ntext'), '<table><tbody><tr><td><b>a</b></td></tr><tr><td>1</td></tr></tbody></table><div>text</div>');
 	});
 
 	it('drops Obsidian comments', () => {
