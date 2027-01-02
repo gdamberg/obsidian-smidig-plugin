@@ -1,5 +1,6 @@
 import type { FeatureDefinition } from '../core/feature';
 import { appleNotesFeature } from './apple-notes';
+import { browserLinkFeature } from './browser-link';
 import { calendarViewFeature } from './calendar-view';
 import { embedSizeFeature } from './embed-size';
 import { emojiShortcodesFeature } from './emoji-shortcodes';
@@ -23,6 +24,7 @@ export const FEATURES: FeatureDefinition[] = [
 	naturalDatesFeature,
 	textExpansionFeature,
 	embedSizeFeature,
+	browserLinkFeature,
 	remindersFeature,
 	appleNotesFeature,
 	// For developers only: left out of production builds, so releases don't show it.
