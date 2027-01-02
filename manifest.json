@@ -1,7 +1,7 @@
 {
 	"id": "smidig",
 	"name": "Smidig",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"minAppVersion": "1.15.0",
 	"description": "Modular tools for your vault. Switch each feature on or off.",
 	"author": "Göran Damberg",
