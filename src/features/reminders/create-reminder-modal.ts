@@ -83,7 +83,7 @@ export class CreateReminderModal extends Modal {
 				if (!lists) listSetting.setDesc('Could not read your lists. The reminder goes to the default list.');
 				dropdown.selectEl.empty();
 				dropdown.setDisabled(false);
-				dropdown.addOption('', 'Default list');
+				dropdown.addOption('', 'Reminders default list');
 				this.lists = lists ?? [];
 				for (const list of this.lists) dropdown.addOption(list.id, list.title);
 				// A list that was deleted since last time falls back to the default.

@@ -99,7 +99,7 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 	category: 'Sidebar and views',
 	name: 'Calendar view',
 	description:
-		'A month calendar in the sidebar that opens and creates your daily notes. macOS only.',
+		'Browse a month calendar in the sidebar, and open or create your daily notes from it. macOS only.',
 	defaultSettings: {
 		firstDay: 'locale',
 		showWeekNumbers: false,
@@ -137,12 +137,12 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 				},
 				{
 					name: 'Show week numbers',
-					desc: 'Adds a column with the ISO week number to the left of each week.',
+					desc: 'Add a column with the ISO week number to the left of each week.',
 					control: { type: 'toggle', key: 'showWeekNumbers' },
 				},
 				{
 					name: 'Calendars',
-					desc: 'Choose which calendars to show. New calendars are shown automatically.',
+					desc: 'Choose which calendars to show. New calendars appear automatically.',
 					render: (setting, _group, api) => renderCalendarChoice(setting.controlEl, api),
 				},
 			],
@@ -153,22 +153,22 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 			items: [
 				{
 					name: 'Show reminders',
-					desc: 'List the reminders due on the day you view, below its events. Turning this on asks macOS to let Obsidian read your reminders. Selecting a reminder opens it in the Reminders app.',
+					desc: 'List the reminders due on the day you view, below its events. Turning this on asks macOS to let Obsidian read your reminders. Select a reminder to open it in the Reminders app.',
 					control: { type: 'toggle', key: 'showReminders' },
 				},
 				{
 					name: 'Reminder lists',
-					desc: 'Choose which lists to show. New lists are shown automatically.',
+					desc: 'Choose which lists to show. New lists appear automatically.',
 					render: (setting, _group, api) => renderReminderListChoice(setting.controlEl, api),
 				},
 				{
-					name: 'Show overdue reminders on today',
+					name: 'Show overdue reminders',
 					desc: 'Also list unfinished reminders from earlier days when you view today.',
 					control: { type: 'toggle', key: 'showOverdueReminders' },
 				},
 				{
 					name: 'Show completed reminders',
-					desc: 'Also list reminders you completed on the day you view, greyed out.',
+					desc: 'Also list the reminders you completed on the day you view, greyed out.',
 					control: { type: 'toggle', key: 'showCompletedReminders' },
 				},
 			],
@@ -180,7 +180,7 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 				{
 					type: 'page',
 					name: 'Event notes',
-					desc: 'How an event is written into the daily note.',
+					desc: 'How events are written into the daily note.',
 					items: [
 						{
 							type: 'group',
@@ -188,12 +188,12 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 							items: [
 								{
 									name: 'Section heading',
-									desc: 'The heading that event notes are added under. It is created if the daily note has none. Leave it empty to add them without a section.',
+									desc: 'The heading to add events under. It is created if the daily note has none. Leave it empty to add events without a section.',
 									control: { type: 'text', key: 'sectionHeading', placeholder: 'Meetings' },
 								},
 								{
 									name: 'Section heading level',
-									desc: 'The level used when the heading has to be created. The default template writes each event one level lower, as a level 3 heading.',
+									desc: 'The level to use when the heading has to be created. The default template writes each event one level lower, as a level 3 heading.',
 									control: {
 										type: 'dropdown',
 										key: 'headingLevel',
@@ -209,7 +209,7 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 								},
 								{
 									name: 'Order of events',
-									desc: 'Where a new event goes in the section. By time puts it in time order among the events already there, with all-day events first. That needs entry headings that start with a time, like the default template. Without them, the event goes at the end.',
+									desc: 'Where a new event goes in the section. By time keeps time order, with all-day events first. It needs entry headings that start with a time, like the default template. Without them, the event goes at the end.',
 									control: {
 										type: 'dropdown',
 										key: 'order',
@@ -228,17 +228,17 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 							items: [
 								{
 									name: 'Skip events already in the note',
-									desc: 'Do not add an event whose first line is already in the daily note.',
+									desc: 'Do not add an event if its first line is already in the daily note.',
 									control: { type: 'toggle', key: 'skipExisting' },
 								},
 								{
 									name: 'Attendee limit',
-									desc: 'The most attendees to list. The rest are shown as "+3 more". Use 0 to list everyone.',
+									desc: 'The most attendees to list. The rest show as "+3 more". Use 0 to list everyone.',
 									control: { type: 'number', key: 'attendeeLimit', min: 0 },
 								},
 								{
 									name: 'Link recurring meetings',
-									desc: 'Write the title of a recurring meeting as a [[link]], so every occurrence points to one note for the series.',
+									desc: 'Write the title of a recurring meeting as a [[link]], so every occurrence points to one note.',
 									control: { type: 'toggle', key: 'linkRecurring' },
 								},
 								{

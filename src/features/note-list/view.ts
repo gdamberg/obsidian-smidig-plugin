@@ -107,7 +107,7 @@ export class NoteListView extends ItemView {
 		});
 		setTooltip(
 			this.searchInput,
-			'Searches note names and paths, not note text. Also #tag, folder:name, is:todo. Prefix - to exclude.',
+			'Searches note names and paths, not note text. Also supports #tag, folder:name and is:todo. Start a term with - to exclude it.',
 			{ delay: 300 },
 		);
 		this.clearButton = this.searchWrap.createDiv({

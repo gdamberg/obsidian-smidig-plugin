@@ -31,12 +31,12 @@ export const naturalDatesFeature = defineFeature<NaturalDatesSettings>({
 	settings: [
 		{
 			name: 'Trigger',
-			desc: 'The text that starts a date, one to three characters without spaces, letters or digits. It has to come at the start of a line or after a space. Invalid values use @. Use a different trigger from the other features, or Smidig warns you.',
+			desc: 'The text that starts a date. Use one to three characters, with no spaces, letters or numbers. It must come at the start of a line or after a space. An invalid value falls back to @. Use a different trigger from your other features, or Smidig shows a warning.',
 			control: { type: 'text', key: 'trigger', placeholder: DEFAULT_TRIGGER },
 		},
 		{
 			name: 'Date format',
-			desc: 'How the date is written, with moment format tokens, such as YYYY-MM-DD, DD.MM.YYYY or dddd D MMMM. Put literal text in brackets, like [week] W. An empty value uses YYYY-MM-DD.',
+			desc: 'How the date is written, using moment format tokens like YYYY-MM-DD, DD.MM.YYYY or dddd D MMMM. Put literal text in brackets, like [week] W. An empty value uses YYYY-MM-DD.',
 			control: { type: 'text', key: 'format', placeholder: DEFAULT_FORMAT },
 		},
 	],

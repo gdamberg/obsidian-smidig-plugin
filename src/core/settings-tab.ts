@@ -52,7 +52,7 @@ export class SmidigSettingTab extends PluginSettingTab {
 	private rowFor(def: FeatureDefinition): SettingGroupItem {
 		const { features } = this.plugin;
 		const toggle: SettingDefinition = {
-			name: def.settings?.length ? `Enable ${def.name.toLowerCase()}` : def.name,
+			name: def.settings?.length ? `Enable ${def.name}` : def.name,
 			desc: def.description,
 			control: { type: 'toggle', key: `${def.id}.${ENABLED}` },
 		};

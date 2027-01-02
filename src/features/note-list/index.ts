@@ -62,7 +62,7 @@ export const noteListFeature = defineFeature<NoteListSettings>({
 	category: 'Sidebar and views',
 	name: 'Note list',
 	description:
-		'A sidebar list of your notes with a preview, tags and thumbnail for each, like Apple Notes or Bear.',
+		'Browse your notes in a sidebar list with a preview, tags and thumbnail for each, like Apple Notes or Bear.',
 	defaultSettings: {
 		sort: 'modified-desc',
 		chips: { today: false, week: false, bookmarked: false, todo: false, hideDaily: false },
@@ -78,12 +78,12 @@ export const noteListFeature = defineFeature<NoteListSettings>({
 			items: [
 				{
 					name: 'Pin bookmarked notes to the top',
-					desc: 'Notes in your bookmarks are listed first, in the chosen order, and marked with a bookmark icon. They still have to match the search and the chips. Needs the Bookmarks core plugin.',
+					desc: 'List bookmarked notes first, in the chosen order, marked with a bookmark icon. They still have to match the search and the chips. Needs the core Bookmarks plugin.',
 					control: { type: 'toggle', key: 'pinBookmarked' },
 				},
 				{
 					name: 'Images',
-					desc: 'How an image in a note shows in the list. A thumbnail shows the first image in the note. An attachment icon marks a note with any image or file, like a paperclip.',
+					desc: 'How images show in the list. Thumbnail shows the first image in the note. Attachment icon marks a note that has any image or file, with a paperclip.',
 					control: {
 						type: 'dropdown',
 						key: 'images',

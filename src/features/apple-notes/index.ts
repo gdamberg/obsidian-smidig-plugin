@@ -173,7 +173,7 @@ export const appleNotesFeature = defineFeature<AppleNotesSettings>({
 	category: 'Note details',
 	name: 'Apple Notes',
 	description:
-		'Create a note in Apple Notes from a note or selected text, with its formatting. macOS only.',
+		'Send a note or selected text to Apple Notes, keeping its formatting. macOS only.',
 	defaultSettings: { folder: '', folderName: '', property: DEFAULT_PROPERTY },
 	settings: [
 		{
@@ -181,18 +181,18 @@ export const appleNotesFeature = defineFeature<AppleNotesSettings>({
 			heading: 'Apple Notes',
 			items: [
 				{
-					name: 'Creating notes',
-					desc: 'Use the command Create Apple Note or the right-click menu. With text selected, the first line becomes the title. Without a selection, the whole note is used, without its properties. Headings, lists, emphasis, links and code are kept. Images, PDFs and other embedded files are left out, and highlights come as plain text. Tags arrive as plain text: in Notes, put the cursor after a tag and press Enter to make it a tag. This only goes one way: Notes gets no link back to Obsidian. The text goes into Apple Notes and may sync to iCloud. The first time, macOS asks to let Obsidian control Notes.',
+					name: 'How it works',
+					desc: 'Run Create Apple Note from the command palette or the right-click menu. With text selected, its first line becomes the title. Without a selection, the whole note is sent, without its properties. Headings, lists, emphasis, links and code keep their formatting. Images, PDFs and other embedded files are left out, and highlights become plain text. Tags arrive as plain text: in Notes, put the cursor after a tag and press Enter to turn it into a tag. The link goes one way only: Notes does not link back to Obsidian. The text goes into Apple Notes and may sync to iCloud. The first time, macOS asks to let Obsidian control Notes.',
 					render: () => undefined,
 				},
 				{
 					name: 'Default folder',
-					desc: 'The folder the dialog starts with. You can still pick another folder in the dialog. Use Load folders to choose.',
+					desc: 'The folder the dialog starts with. You can pick another folder in the dialog. Select Load folders to choose.',
 					render: (setting, _group, api) => renderDefaultFolder(setting.controlEl, api),
 				},
 				{
 					name: 'Note property',
-					desc: 'The note property that gets the id of each Apple Note made from the note. An icon in the note header opens them in Notes. Letters, digits, dash and underscore. Adding it rewrites the properties of the note, so their formatting may change.',
+					desc: 'The note property that stores the id of each Apple Note made from the note. An icon in the note header opens them in Notes. Use letters, numbers, dashes and underscores. Adding it rewrites the note\'s properties, so their formatting may change.',
 					control: { type: 'text', key: 'property', placeholder: DEFAULT_PROPERTY },
 				},
 			],

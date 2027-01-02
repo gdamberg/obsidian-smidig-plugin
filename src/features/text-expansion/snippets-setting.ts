@@ -7,7 +7,7 @@ const CLS = 'smidig-snippets';
 function help(): DocumentFragment {
 	return createFragment((f) => {
 		f.createDiv({
-			text: 'Type the trigger and a keyword to insert the text. A keyword is one word of letters, numbers, dots, dashes and underscores. It is matched without regard to case, and if two snippets share one, only the first is used.',
+			text: 'Type the trigger and a keyword to insert the text. A keyword is a single word of letters, numbers, dots, dashes and underscores. Keywords ignore case, and if two snippets share one, only the first is used.',
 		});
 		const list = f.createDiv({ cls: 'smidig-setting-help' }).createEl('ul');
 		for (const [term, what] of [

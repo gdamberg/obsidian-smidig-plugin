@@ -78,7 +78,7 @@ class LinkedReferencesFeature extends Feature<LinkedReferencesSettings> {
 			if (!this.warned) {
 				this.warned = true;
 				new Notice(
-					'Linked references is inactive: turn off "Backlinks in document" in the core Backlinks plugin first.',
+					'Linked references is inactive. Turn off "Backlinks in document" in the core Backlinks plugin first.',
 				);
 			}
 			return;
@@ -194,12 +194,12 @@ export const linkedReferencesFeature = defineFeature<LinkedReferencesSettings>({
 	category: 'Note details',
 	name: 'Linked references',
 	description:
-		'Shows backlinks at the bottom of each note, with the paragraph around each link. Replaces "Backlinks in document", so turn that off first.',
+		'Show backlinks at the bottom of each note, with the paragraph around each link. Replaces "Backlinks in document", so turn that off first.',
 	defaultSettings: { sort: 'modified-newest' },
 	settings: [
 		{
 			name: 'Sort notes by',
-			desc: 'The order of the notes that link to the open note. Blocks inside a note keep the order they have in that note.',
+			desc: 'The order of the notes that link to the open note. Blocks inside a note keep their order in that note.',
 			control: {
 				type: 'dropdown',
 				key: 'sort',

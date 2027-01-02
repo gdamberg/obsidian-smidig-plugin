@@ -81,7 +81,7 @@ async function createTemplateNote(app: App): Promise<string> {
 function help(): DocumentFragment {
 	return createFragment((f) => {
 		f.createDiv({
-			text: 'A note to use as the template for an event. Leave it empty to use the built-in template: a heading with the time and title, then bullets for attendees, location, URL and notes.',
+			text: 'Choose a note to use as the event template. Leave it empty to use the built-in template: a heading with the time and title, then bullets for attendees, location, URL and notes.',
 		});
 
 		const placeholders = f.createDiv({ cls: 'smidig-setting-help' });
@@ -107,7 +107,7 @@ function help(): DocumentFragment {
 		});
 		f.createDiv({
 			cls: 'smidig-setting-help',
-			text: 'Create template note makes a copy of the built-in template to start from, in your Templates folder if the core Templates plugin has one.',
+			text: 'Select Create template note to copy the built-in template and start from it. The copy goes in your Templates folder if the core Templates plugin has one.',
 		});
 	});
 }

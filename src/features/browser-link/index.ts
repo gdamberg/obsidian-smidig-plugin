@@ -23,7 +23,7 @@ class BrowserLinkFeature extends Feature<BrowserLinkSettings> {
 		const selected = editor.getSelection();
 		// Link text must stay on one line.
 		if (selected.includes('\n')) {
-			new Notice('Select text on one line, or nothing.');
+			new Notice('Select text on a single line, or select nothing.');
 			return;
 		}
 		const browser = browserFor(this.settings.browser);
@@ -65,12 +65,12 @@ export const browserLinkFeature = defineFeature<BrowserLinkSettings>({
 	id: 'browser-link',
 	category: 'Writing',
 	name: 'Browser link',
-	description: 'Insert a link to the tab you are looking at in your browser. macOS only.',
+	description: 'Insert a link to the tab you have open in your browser. macOS only.',
 	defaultSettings: { browser: DEFAULT_BROWSER },
 	settings: [
 		{
 			name: 'Browser',
-			desc: 'The browser to take the link from, when you run the command Insert link to current browser tab. It reads the title and address of the front tab, and nothing else. With text selected, the text becomes the link text. The first time, macOS asks to let Obsidian control the browser. Firefox can not be scripted this way.',
+			desc: 'The browser to take the link from when you run Insert link to current browser tab. Only the title and address of the front tab are read. With text selected, that text becomes the link text. The first time, macOS asks to let Obsidian control the browser. Firefox is not supported, because it cannot be scripted this way.',
 			control: { type: 'dropdown', key: 'browser', options: browserOptions() },
 		},
 	],

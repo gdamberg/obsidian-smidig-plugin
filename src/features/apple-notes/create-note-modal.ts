@@ -73,7 +73,7 @@ export class CreateNoteModal extends Modal {
 
 		contentEl.createDiv({
 			cls: `${CLS}-hint`,
-			text: 'The text goes into Apple Notes, which may sync it to iCloud. Notes comes to the front when the note is made.',
+			text: 'The text goes into Apple Notes and may sync to iCloud. Notes comes to the front when the note is created.',
 		});
 		this.errorEl = contentEl.createDiv({ cls: `${CLS}-error` });
 		new Setting(contentEl).addButton((button) => {

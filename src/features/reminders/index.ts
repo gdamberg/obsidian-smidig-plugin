@@ -167,18 +167,18 @@ export const remindersFeature = defineFeature<RemindersSettings>({
 			heading: 'Reminders',
 			items: [
 				{
-					name: 'Links',
-					desc: 'Use the command Create reminder or the right-click menu. With text selected, the first line becomes the title. Without a selection, the title of the note does, and the menu of the note in the file explorer or More options offers it too. The reminder links back to the note, in its link field and as text in its notes. The link holds your vault name and the note path, and Reminders may sync it to iCloud. The link to each reminder is also saved in the properties of the note.',
+					name: 'How it works',
+					desc: 'Run Create reminder from the command palette or the right-click menu. With text selected, its first line becomes the title. Without a selection, the note title is used, and the note\'s menu in the file explorer or More options offers it too. The reminder links back to the note, in its link field and in its notes. That link holds your vault name and the note path, and Reminders may sync it to iCloud. The link to each reminder is also saved in the note\'s properties.',
 					render: () => undefined,
 				},
 				{
 					name: 'Default list',
-					desc: 'The list the dialog starts with. You can still pick another list in the dialog.',
+					desc: 'The list the dialog starts with. You can pick another list in the dialog.',
 					render: (setting, _group, api) => renderDefaultList(setting.controlEl, api),
 				},
 				{
 					name: 'Reminder property',
-					desc: 'The note property that gets a link to each reminder made from the note. An icon in the note header opens them. Letters, digits, dash and underscore. Adding the link rewrites the properties of the note, so their formatting may change.',
+					desc: 'The note property that stores a link to each reminder made from the note. An icon in the note header opens them. Use letters, numbers, dashes and underscores. Adding the link rewrites the note\'s properties, so their formatting may change.',
 					control: { type: 'text', key: 'property', placeholder: DEFAULT_PROPERTY },
 				},
 			],
