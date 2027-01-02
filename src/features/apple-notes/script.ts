@@ -26,9 +26,13 @@ function create(Notes, input) {
 		: Notes.defaultAccount().defaultFolder();
 	const note = Notes.Note({ body: input.html });
 	folder.notes.push(note);
-	Notes.activate();
-	Notes.show(note);
-	return { created: true, id: note.id(), folder: folder.name() };
+	const result = { created: true, id: note.id(), folder: folder.name() };
+	// The note exists now. If it can't be brought forward, that is not a failure to create it.
+	try {
+		Notes.activate();
+		Notes.show(note);
+	} catch (e) {}
+	return result;
 }
 
 function run(argv) {

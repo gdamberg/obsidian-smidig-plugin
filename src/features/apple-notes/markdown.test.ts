@@ -56,6 +56,43 @@ describe('emphasis, code and links', () => {
 	});
 });
 
+describe('review fixes', () => {
+	it('keeps a list with blank lines between items as one list, so numbers keep counting', () => {
+		assert.equal(html('1. a\n\n2. b\n\n3. c'), '<ol><li>a</li><li>b</li><li>c</li></ol>');
+		assert.equal(html('- a\n\n- b'), '<ul><li>a</li><li>b</li></ul>');
+		assert.equal(html('- a\n\ntext\n\n- b'), '<ul><li>a</li></ul><div>text</div><ul><li>b</li></ul>');
+	});
+
+	it('only removes closing hashes of a heading when a space comes before them', () => {
+		assert.equal(html('# Learning C#'), '<h2>Learning C#</h2>');
+		assert.equal(html('## C# and C#'), '<h3>C# and C#</h3>');
+		assert.equal(html('## Closed ##'), '<h3>Closed</h3>');
+	});
+
+	it('reads a link with parentheses or a title in its address', () => {
+		assert.equal(
+			html('[x](https://en.wikipedia.org/wiki/A_(b))'),
+			'<div><a href="https://en.wikipedia.org/wiki/A_(b)">x</a></div>',
+		);
+		assert.equal(html('[x](http://a.com "the title")'), '<div><a href="http://a.com">x</a></div>');
+		assert.equal(html('[x](<http://a.com>)'), '<div><a href="http://a.com">x</a></div>');
+	});
+
+	it('leaves out an image whose path has parentheses', () => {
+		assert.equal(html('a ![](Screenshot (2).png) b'), '<div>a  b</div>');
+	});
+
+	it('makes bold italic, and shows an escaped character as itself', () => {
+		assert.equal(html('***important***'), '<div><b><i>important</i></b></div>');
+		assert.equal(html('2 \\* 3 \\* 4 and \\_x\\_ and \\# not a tag'), '<div>2 * 3 * 4 and _x_ and # not a tag</div>');
+		assert.equal(html('a\\\\b'), '<div>a\\b</div>');
+	});
+
+	it('does not take a lone pipe line as a table separator', () => {
+		assert.equal(html('| a |\n|'), '<table><tbody><tr><td>a</td></tr><tr><td></td></tr></tbody></table>');
+	});
+});
+
 describe('lists', () => {
 	it('makes bullet and numbered lists', () => {
 		assert.equal(html('- a\n- b'), '<ul><li>a</li><li>b</li></ul>');

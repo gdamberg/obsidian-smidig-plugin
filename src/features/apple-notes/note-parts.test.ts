@@ -32,6 +32,17 @@ describe('partsFromNote', () => {
 		assert.equal(partsFromNote('Plan', '---\nnot closed\ntext').body, '---\nnot closed\ntext');
 	});
 
+	it('drops a first heading that repeats the note name, in any case', () => {
+		assert.deepEqual(partsFromNote('Plan', '# Plan\n\ntext'), { title: 'Plan', body: 'text' });
+		assert.equal(partsFromNote('Plan', '---\na: 1\n---\n# plan #\ntext').body, 'text');
+	});
+
+	it('keeps a first heading that differs from the name, or is not the first line', () => {
+		assert.equal(partsFromNote('Plan', '# Goals\ntext').body, '# Goals\ntext');
+		assert.equal(partsFromNote('Plan', 'text\n# Plan').body, 'text\n# Plan');
+		assert.equal(partsFromNote('Plan', '## Plan\ntext').body, '## Plan\ntext');
+	});
+
 	it('handles an empty note', () => {
 		assert.deepEqual(partsFromNote('Plan', ''), { title: 'Plan', body: '' });
 	});

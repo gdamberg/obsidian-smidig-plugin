@@ -28,5 +28,9 @@ export function partsFromSelection(selection: string): NoteParts {
 export function partsFromNote(name: string, content: string): NoteParts {
 	const lines = content.replace(/\r\n?/g, '\n').split('\n');
 	const end = frontmatterEnd(lines);
-	return { title: name, body: lines.slice(end + 1).join('\n').trim() };
+	const body = lines.slice(end + 1).join('\n').trim();
+	// A first heading that repeats the title would show it twice.
+	const first = /^#\s+(.*?)\s*#*\s*(?:\n|$)/.exec(body);
+	const repeats = first && (first[1] ?? '').trim().toLowerCase() === name.trim().toLowerCase();
+	return { title: name, body: repeats && first ? body.slice(first[0].length).trim() : body };
 }

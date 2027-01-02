@@ -11,22 +11,36 @@ export function escapeHtml(text: string): string {
 	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** A URL in parentheses may hold one level of parentheses, as in Wikipedia links. */
+const paren = (group?: string): string =>
+	`\\((${group ? `?<${group}>` : ''}(?:[^()\\n]|\\([^()\\n]*\\))+)\\)`;
+
 const INLINE = new RegExp(
 	[
-		'(`+)([\\s\\S]*?[^`])\\1(?!`)', // 1,2 code
-		'!\\[\\[([^\\]\\n]+)\\]\\]', // 3 embed
-		'!\\[([^\\]\\n]*)\\]\\(([^)\\n]*)\\)', // 4,5 image
-		'\\[\\[([^\\]\\n]+)\\]\\]', // 6 wikilink
-		'\\[([^\\]\\n]+)\\]\\(([^)\\n]+)\\)', // 7,8 link
-		'\\*\\*(?=\\S)(.+?)\\*\\*', // 9 bold
-		'__(?=\\S)(.+?)__', // 10 bold
-		'~~(?=\\S)(.+?)~~', // 11 strike
-		'==(?=\\S)(.+?)==', // 12 highlight: plain
-		'\\*(?=\\S)(.+?)\\*', // 13 italic
-		'\\b_(?=\\S)(.+?)_\\b', // 14 italic
+		'\\\\(?<esc>[\\\\`*_{}\\[\\]()#+\\-.!|~=<>])',
+		'(?<ticks>`+)(?<code>[\\s\\S]*?[^`])\\k<ticks>(?!`)',
+		'!\\[\\[[^\\]\\n]+\\]\\]', // an embed
+		`!\\[[^\\]\\n]*\\]${paren()}`, // an image
+		'\\[\\[(?<wiki>[^\\]\\n]+)\\]\\]',
+		`\\[(?<label>[^\\]\\n]+)\\]${paren('url')}`,
+		'\\*\\*\\*(?=\\S)(?<bi>.+?)\\*\\*\\*',
+		'\\*\\*(?=\\S)(?<b1>.+?)\\*\\*',
+		'__(?=\\S)(?<b2>.+?)__',
+		'~~(?=\\S)(?<strike>.+?)~~',
+		'==(?=\\S)(?<mark>.+?)==', // a highlight: Notes can't show one, so plain text
+		'\\*(?=\\S)(?<i1>.+?)\\*',
+		'\\b_(?=\\S)(?<i2>.+?)_\\b',
 	].join('|'),
 	'g',
 );
+
+/** The address in a link's parentheses, without `<>` around it or a title after it. */
+function linkTarget(raw: string): string {
+	const text = raw.trim();
+	const angle = /^<([^>]*)>/.exec(text);
+	if (angle) return (angle[1] ?? '').trim();
+	return (/^(\S+)(?:\s+["'(].*)?$/.exec(text)?.[1] ?? text).trim();
+}
 
 function inline(text: string): string {
 	let out = '';
@@ -34,35 +48,39 @@ function inline(text: string): string {
 	for (const m of text.matchAll(INLINE)) {
 		out += escapeHtml(text.slice(last, m.index));
 		last = m.index + m[0].length;
-		if (m[2] !== undefined) {
-			out += `<tt>${escapeHtml(m[2].replace(/^ (.*) $/, '$1'))}</tt>`;
-		} else if (m[3] !== undefined || m[5] !== undefined) {
-			// An embedded file or picture: left out.
-		} else if (m[6] !== undefined) {
+		const g = m.groups ?? {};
+		if (g.esc !== undefined) {
+			out += escapeHtml(g.esc);
+		} else if (g.code !== undefined) {
+			out += `<tt>${escapeHtml(g.code.replace(/^ (.*) $/, '$1'))}</tt>`;
+		} else if (g.wiki !== undefined) {
 			// [[Note|alias]] and [[Note#Heading]]: the text, since Notes can't open it.
-			const [target = '', alias] = m[6].split('|');
+			const [target = '', alias] = g.wiki.split('|');
 			out += escapeHtml(alias ?? target.replace(/#/g, ' > '));
-		} else if (m[7] !== undefined) {
-			const url = (m[8] ?? '').trim();
+		} else if (g.label !== undefined) {
+			const url = linkTarget(g.url ?? '');
 			out += /^(https?:\/\/|mailto:)/i.test(url)
-				? `<a href="${escapeHtml(url)}">${inline(m[7])}</a>`
-				: inline(m[7]);
-		} else if (m[9] !== undefined || m[10] !== undefined) {
-			out += `<b>${inline(m[9] ?? m[10] ?? '')}</b>`;
-		} else if (m[11] !== undefined) {
-			out += `<strike>${inline(m[11])}</strike>`;
-		} else if (m[12] !== undefined) {
-			out += inline(m[12]);
-		} else {
-			out += `<i>${inline(m[13] ?? m[14] ?? '')}</i>`;
+				? `<a href="${escapeHtml(url)}">${inline(g.label)}</a>`
+				: inline(g.label);
+		} else if (g.bi !== undefined) {
+			out += `<b><i>${inline(g.bi)}</i></b>`;
+		} else if (g.b1 !== undefined || g.b2 !== undefined) {
+			out += `<b>${inline(g.b1 ?? g.b2 ?? '')}</b>`;
+		} else if (g.strike !== undefined) {
+			out += `<strike>${inline(g.strike)}</strike>`;
+		} else if (g.mark !== undefined) {
+			out += inline(g.mark);
+		} else if (g.i1 !== undefined || g.i2 !== undefined) {
+			out += `<i>${inline(g.i1 ?? g.i2 ?? '')}</i>`;
 		}
+		// Anything else matched is an embedded file or picture, which is left out.
 	}
 	return out + escapeHtml(text.slice(last));
 }
 
 const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const FENCE = /^\s*(`{3,}|~{3,})/;
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+const HEADING = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 
 /** A list item's text, with a task box shown as a symbol. */
@@ -132,7 +150,8 @@ function cellsOf(row: string): string[] {
 /** A real Notes table. The first row is bold when a separator row follows it, as in Markdown. */
 function renderTable(rows: string[]): string {
 	const cells = rows.map(cellsOf);
-	const hasHeader = cells.length > 1 && (cells[1] ?? []).every((c) => /^:?-+:?$/.test(c));
+	const separator = cells[1] ?? [];
+	const hasHeader = separator.length > 0 && separator.every((c) => /^:?-+:?$/.test(c));
 	const body = cells.filter((_, index) => !(hasHeader && index === 1));
 	const width = Math.max(...body.map((row) => row.length));
 	const tr = body.map((row, index) => {
@@ -218,6 +237,14 @@ function renderBlocks(lines: string[]): string {
 				const next = lines[i] ?? '';
 				if (LIST_ITEM.test(next)) items.push(next);
 				else if (next.trim() !== '' && /^\s+/.test(next) && items.length > 0) items.push(next);
+				else if (next.trim() === '') {
+					// Blank lines between items don't end the list, so a numbered list keeps counting.
+					let ahead = i;
+					while (ahead < lines.length && (lines[ahead] ?? '').trim() === '') ahead++;
+					if (!LIST_ITEM.test(lines[ahead] ?? '')) break;
+					i = ahead;
+					continue;
+				}
 				else break;
 				i++;
 			}

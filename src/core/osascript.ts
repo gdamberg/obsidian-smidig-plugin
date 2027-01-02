@@ -42,6 +42,11 @@ function runNow(script: string, args: string[], options: OsascriptOptions): Prom
 				resolve(stdout);
 			},
 		);
-		if (options.stdin !== undefined) child.stdin?.end(options.stdin);
+		if (options.stdin !== undefined) {
+			// If the script ends before it reads everything, the write fails. The real
+			// error is reported by the callback above, so this one is only swallowed.
+			child.stdin?.on('error', () => undefined);
+			child.stdin?.end(options.stdin);
+		}
 	});
 }
