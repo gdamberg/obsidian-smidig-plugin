@@ -1,5 +1,6 @@
 import { Component, debounce, MarkdownView, Notice, TFile } from 'obsidian';
 import { defineFeature, Feature } from '../../core/feature';
+import { timed, timedAsync } from '../../core/timing';
 import { collectReferences, SortOrder } from './references';
 import { renderReferences } from './render';
 
@@ -105,7 +106,11 @@ class LinkedReferencesFeature extends Feature<LinkedReferencesSettings> {
 			return;
 		}
 
-		const refs = await collectReferences(this.app, file, this.settings.sort);
+		const refs = await timedAsync(
+			'linked references: collect',
+			() => collectReferences(this.app, file, this.settings.sort),
+			(found) => `${found.length} notes link here`,
+		);
 		// The view moved on while we were reading files.
 		if (this.stopped || this.runs.get(view) !== run || view.file !== file) return;
 		if (refs.length === 0) {
@@ -130,7 +135,10 @@ class LinkedReferencesFeature extends Feature<LinkedReferencesSettings> {
 			state = { file, keys: new Set() };
 			this.collapsed.set(view, state);
 		}
-		const el = renderReferences(this.app, owner, refs, state.keys);
+		const keys = state.keys;
+		const el = timed('linked references: draw', () =>
+			renderReferences(this.app, owner, refs, keys),
+		);
 		const observer = new MutationObserver(() => this.reattach(view));
 		this.shown.set(view, { file, signature, el, owner, observer });
 		this.reattach(view);
