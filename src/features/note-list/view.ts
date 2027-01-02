@@ -23,6 +23,7 @@ import {
 import { hasAttachment, tagsOf, thumbnailOf } from './note-info';
 import { timed } from '../../core/timing';
 import { previewOf } from './preview';
+import { samePaths, sameSet } from './same-list';
 
 export const VIEW_TYPE = 'smidig-note-list';
 const CLS = 'smidig-notelist';
@@ -68,6 +69,8 @@ export class NoteListView extends ItemView {
 	private spacer!: HTMLElement;
 	private emptyEl!: HTMLElement;
 	private midnight: number | null = null;
+	/** Labels and states of the chips on screen, to skip drawing the same ones again. */
+	private chipsKey = '';
 	private readonly refresh = debounce(() => this.rebuild(), 300, true);
 
 	constructor(
@@ -166,7 +169,10 @@ export class NoteListView extends ItemView {
 		// Bookmarks change, so look again whenever this pane becomes active.
 		this.registerEvent(
 			workspace.on('active-leaf-change', (leaf) => {
-				if (leaf === this.leaf) this.reload();
+				// This fires in the middle of the click that activates the pane.
+				// Rows and chips that are replaced now would swallow that click,
+				// so leave them alone unless something really changed.
+				if (leaf === this.leaf) this.reload(true);
 			}),
 		);
 		const bookmarks = bookmarksPlugin(this.app);
@@ -180,8 +186,11 @@ export class NoteListView extends ItemView {
 		return Promise.resolve();
 	}
 
-	/** Draws the chips again and rebuilds the list, keeping the scroll position. */
-	reload(): void {
+	/**
+	 * Draws the chips again and rebuilds the list, keeping the scroll position.
+	 * With `keepIfSame`, rows stay as they are when the list did not change.
+	 */
+	reload(keepIfSame = false): void {
 		const persisted = this.host.settings();
 		const known = new Set(persisted.filters.map((f) => f.id));
 		const kept = persisted.namedOn.filter((id) => known.has(id));
@@ -190,7 +199,7 @@ export class NoteListView extends ItemView {
 			this.host.save();
 		}
 		this.renderChips();
-		this.rebuild();
+		this.rebuild(keepIfSame);
 	}
 
 	private get state(): ListState {
@@ -238,22 +247,10 @@ export class NoteListView extends ItemView {
 	private renderChips(): void {
 		const persisted = this.host.settings();
 		const { chips } = persisted;
-		this.chipsEl.empty();
 
-		const add = (label: string, on: boolean, toggle: () => void) => {
-			const chip = this.chipsEl.createEl('button', {
-				cls: `${CLS}-chip`,
-				text: label,
-				attr: { 'aria-pressed': String(on) },
-			});
-			chip.toggleClass('is-on', on);
-			chip.addEventListener('click', () => {
-				toggle();
-				this.host.save();
-				this.renderChips();
-				this.rebuild();
-			});
-		};
+		const items: { label: string; on: boolean; toggle: () => void }[] = [];
+		const add = (label: string, on: boolean, toggle: () => void) =>
+			items.push({ label, on, toggle });
 
 		add('Today', chips.today, () => {
 			chips.today = !chips.today;
@@ -279,21 +276,48 @@ export class NoteListView extends ItemView {
 					: [...persisted.namedOn, filter.id];
 			});
 		}
+		// Chips replaced while the mouse is down would swallow the click.
+		const key = JSON.stringify(items.map(({ label, on }) => [label, on]));
+		if (key !== this.chipsKey) {
+			this.chipsKey = key;
+			this.chipsEl.empty();
+			for (const { label, on, toggle } of items) {
+				const chip = this.chipsEl.createEl('button', {
+					cls: `${CLS}-chip`,
+					text: label,
+					attr: { 'aria-pressed': String(on) },
+				});
+				chip.toggleClass('is-on', on);
+				chip.addEventListener('click', () => {
+					toggle();
+					this.host.save();
+					this.renderChips();
+					this.rebuild();
+				});
+			}
+		}
 		this.filterButton.toggleClass('is-on', anyChipOn(this.state, this.app));
 	}
 
-	private rebuild(): void {
+	/** With `keepIfSame`, does nothing to the rows when the list is unchanged. */
+	private rebuild(keepIfSame = false): void {
+		const bookmarked = bookmarkedPaths(this.app);
+		const files = timed(
+			'note list: build list',
+			() => buildList(this.app, this.state, bookmarked),
+			(found) =>
+				`${found.length} of ${this.app.vault.getMarkdownFiles().length} notes`,
+		);
+		if (keepIfSame && samePaths(files, this.files) && sameSet(bookmarked, this.bookmarked)) {
+			return;
+		}
+
 		// Rows are recreated, so remember which note had the focus.
 		const focused = activeDocument.activeElement as HTMLElement | null;
 		const focusedPath =
 			focused && this.spacer.contains(focused) ? focused.dataset.path : undefined;
-		this.bookmarked = bookmarkedPaths(this.app);
-		this.files = timed(
-			'note list: build list',
-			() => buildList(this.app, this.state, this.bookmarked),
-			(files) =>
-				`${files.length} of ${this.app.vault.getMarkdownFiles().length} notes`,
-		);
+		this.bookmarked = bookmarked;
+		this.files = files;
 		this.filterButton.toggleClass('is-on', anyChipOn(this.state, this.app));
 		this.spacer.setCssProps({
 			'--smidig-notelist-total': `${this.files.length * ROW_HEIGHT}px`,
@@ -403,8 +427,11 @@ export class NoteListView extends ItemView {
 		const text = row.createDiv({ cls: `${CLS}-text` });
 		const titleRow = text.createDiv({ cls: `${CLS}-title-row` });
 		titleRow.createDiv({ cls: `${CLS}-title`, text: file.basename });
+		// A child of the row, not of the text, so it sits at the row's right
+		// edge with or without a thumbnail.
 		if (this.bookmarked.has(file.path)) {
-			const mark = titleRow.createSpan({
+			row.addClass('is-bookmarked');
+			const mark = row.createSpan({
 				cls: `${CLS}-bookmark`,
 				attr: { 'aria-label': 'Bookmarked' },
 			});
@@ -422,6 +449,7 @@ export class NoteListView extends ItemView {
 
 		const thumb = thumbnailOf(this.app, file);
 		if (thumb) {
+			row.addClass('has-thumb');
 			row.createEl('img', {
 				cls: `${CLS}-thumb`,
 				attr: { src: this.app.vault.getResourcePath(thumb), alt: '', loading: 'lazy' },
