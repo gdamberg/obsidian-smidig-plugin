@@ -31,7 +31,7 @@ export const textExpansionFeature = defineFeature<TextExpansionSettings>({
 	category: 'Writing',
 	name: 'Text expansion',
 	description:
-		'Type ;; and a keyword, such as ;;sig, to insert a snippet of your own text.',
+		'Type ;; and a keyword, like ;;sig, to insert a snippet of your own text.',
 	trigger: (settings) => textSpec(settings.trigger).marker,
 	defaultSettings: {
 		trigger: DEFAULT_TRIGGER,
@@ -42,17 +42,17 @@ export const textExpansionFeature = defineFeature<TextExpansionSettings>({
 	settings: [
 		{
 			name: 'Trigger',
-			desc: 'The text that starts a snippet, one to three characters without spaces, letters or digits. It has to come at the start of a line or after a space. Invalid values use ;;. Use a different trigger from the other features, or Smidig warns you.',
+			desc: 'The text that starts a snippet. Use one to three characters, with no spaces, letters or numbers. It must come at the start of a line or after a space. An invalid value falls back to ;;. Use a different trigger from your other features, or Smidig shows a warning.',
 			control: { type: 'text', key: 'trigger', placeholder: DEFAULT_TRIGGER },
 		},
 		{
 			name: 'Date format',
-			desc: 'How {{date}} is written, with moment format tokens, such as YYYY-MM-DD, DD.MM.YYYY or dddd D MMMM. Put literal text in brackets, like [week] W. An empty value uses YYYY-MM-DD.',
+			desc: 'How {{date}} is written, using moment format tokens like YYYY-MM-DD, DD.MM.YYYY or dddd D MMMM. Put literal text in brackets, like [week] W. An empty value uses YYYY-MM-DD.',
 			control: { type: 'text', key: 'dateFormat', placeholder: DEFAULT_DATE_FORMAT },
 		},
 		{
 			name: 'Time format',
-			desc: 'How {{time}} is written, with moment format tokens, such as HH:mm or h:mm A. An empty value uses HH:mm.',
+			desc: 'How {{time}} is written, using moment format tokens like HH:mm or h:mm A. An empty value uses HH:mm.',
 			control: { type: 'text', key: 'timeFormat', placeholder: DEFAULT_TIME_FORMAT },
 		},
 		{

@@ -110,7 +110,7 @@ class EmbedSizeFeature extends Feature<EmbedSizeSettings> {
 		const add = (into: Menu, flat: boolean) => {
 			for (const level of LEVELS) {
 				into.addItem((item) => {
-					item.setTitle(flat ? `Preview size: ${level}` : LABEL[level])
+					item.setTitle(flat ? `Embed size: ${LABEL[level]}` : LABEL[level])
 						.setChecked(current === this.sizeFor(kind, level))
 						.onClick(() => this.resize(editor, level, target));
 					if (flat) item.setSection('smidig-embed-size');
@@ -127,7 +127,7 @@ class EmbedSizeFeature extends Feature<EmbedSizeSettings> {
 			return;
 		}
 		menu.addItem((item) => {
-			item.setTitle('Preview size').setIcon('move-diagonal').setSection('smidig-embed-size');
+			item.setTitle('Embed size').setIcon('move-diagonal').setSection('smidig-embed-size');
 			const submenu = (item as unknown as { setSubmenu(): Menu }).setSubmenu();
 			add(submenu, false);
 		});
@@ -194,7 +194,7 @@ export const embedSizeFeature = defineFeature<EmbedSizeSettings>({
 	category: 'Writing',
 	name: 'Embed size',
 	description:
-		'Set an image or PDF embed to small, medium or large from the right-click menu or the command palette, like View as in Apple Notes.',
+		'Set an image or PDF embed to small, medium or large from the right-click menu or the command palette.',
 	defaultSettings: {
 		imageSmall: String(IMAGE_DEFAULTS.small),
 		imageMedium: String(IMAGE_DEFAULTS.medium),
@@ -209,7 +209,7 @@ export const embedSizeFeature = defineFeature<EmbedSizeSettings>({
 			heading: 'Image width (pixels)',
 			items: (['Small', 'Medium', 'Large'] as const).map((label) => ({
 				name: label,
-				desc: `Written as the width in the link, like ![[photo.png|${IMAGE_DEFAULTS[label.toLowerCase() as Level]}]]. A whole number from 20 to 10000, otherwise the default is used.`,
+				desc: `Written into the link as the width, like ![[photo.png|${IMAGE_DEFAULTS[label.toLowerCase() as Level]}]]. Use a whole number from 20 to 10000. Anything else uses the default.`,
 				control: {
 					type: 'text' as const,
 					key: `image${label}`,
@@ -222,7 +222,7 @@ export const embedSizeFeature = defineFeature<EmbedSizeSettings>({
 			heading: 'PDF height (pixels)',
 			items: (['Small', 'Medium', 'Large'] as const).map((label) => ({
 				name: label,
-				desc: `Written as the height in the link, like ![[doc.pdf#height=${PDF_DEFAULTS[label.toLowerCase() as Level]}]]. A whole number from 20 to 10000, otherwise the default is used.`,
+				desc: `Written into the link as the height, like ![[doc.pdf#height=${PDF_DEFAULTS[label.toLowerCase() as Level]}]]. Use a whole number from 20 to 10000. Anything else uses the default.`,
 				control: {
 					type: 'text' as const,
 					key: `pdf${label}`,

@@ -70,7 +70,7 @@ export async function getOrCreateDailyNote(
 ): Promise<TFile | null> {
 	const core = corePlugin(app);
 	if (!core?.getDailyNote) {
-		new Notice('Calendar view does not support this version of Obsidian.');
+		new Notice('Calendar view is off because this version of Obsidian is not supported.');
 		return null;
 	}
 	return (await core.getDailyNote(date.clone())) ?? null;

@@ -41,7 +41,7 @@ class TogglePropertiesFeature extends Feature {
 	onload() {
 		if (!isSupported(this.app)) {
 			new Notice(
-				'Toggle properties is off: this version of Obsidian is not supported.',
+				'Toggle properties is off because this version of Obsidian is not supported.',
 			);
 			return;
 		}
@@ -160,6 +160,6 @@ export const togglePropertiesFeature = defineFeature({
 	id: 'toggle-properties',
 	category: 'Note details',
 	name: 'Toggle properties',
-	description: 'Adds a button to show or hide properties in the current note. You can also assign a hotkey to it.',
+	description: 'Add a button to show or hide properties in the current note. You can also give it a hotkey.',
 	create: (ctx) => new TogglePropertiesFeature(ctx),
 });

@@ -7,7 +7,7 @@ const CLS = 'smidig-notelist-filters';
 function help(): DocumentFragment {
 	return createFragment((f) => {
 		f.createDiv({
-			text: 'Your own chips in the note list. Each one has a name, which is the label on the chip, and a search. A chip that is on narrows the list, together with the other chips and the search box.',
+			text: 'Add your own chips to the note list. Each has a name, shown as the label on the chip, and a search. A chip that is on narrows the list, together with the other chips and the search box.',
 		});
 
 		const terms = f.createDiv({ cls: 'smidig-setting-help' });

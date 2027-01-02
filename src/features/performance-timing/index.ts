@@ -46,7 +46,7 @@ export const performanceTimingFeature = /* @__PURE__ */ defineFeature({
 	category: 'Developer',
 	name: 'Performance timing',
 	description:
-		'Logs how long the note list and linked references take to update, in the developer console. For testing large vaults.',
+		'Log how long the note list and linked references take to update in the developer console. For testing large vaults.',
 	defaultEnabled: false,
 	create: (ctx) => new PerformanceTimingFeature(ctx),
 });

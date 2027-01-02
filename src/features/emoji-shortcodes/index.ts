@@ -28,7 +28,7 @@ export const emojiShortcodesFeature = defineFeature<EmojiSettings>({
 	category: 'Writing',
 	name: 'Emoji shortcodes',
 	description:
-		'Type a colon and two letters, such as :smi, to pick an emoji. Recently used emoji come first.',
+		'Type a colon and two letters, like :smi, to pick an emoji. Recent emoji come first.',
 	trigger: () => EMOJI_MARKER,
 	defaultSettings: { recent: [] },
 	create: (ctx) => new EmojiShortcodesFeature(ctx),

@@ -116,12 +116,12 @@ export const lastEditedFeature = defineFeature<LastEditedSettings>({
 	id: 'last-edited',
 	category: 'Note details',
 	name: 'Last edited',
-	description: 'Shows when the open note was last edited.',
+	description: 'Show when the open note was last edited.',
 	defaultSettings: { placement: 'status-bar', format: 'relative' },
 	settings: [
 		{
 			name: 'Show in',
-			desc: 'Where to show the time. The top option goes under the note title, or at the top if the inline title is off. The status bar is not shown on mobile.',
+			desc: 'Where to show the time. Top of note puts it under the note title, or at the top when the inline title is off. The status bar is not available on mobile.',
 			control: {
 				type: 'dropdown',
 				key: 'placement',
