@@ -1,5 +1,6 @@
 import type { FeatureDefinition } from '../core/feature';
 import { calendarViewFeature } from './calendar-view';
+import { embedSizeFeature } from './embed-size';
 import { emojiShortcodesFeature } from './emoji-shortcodes';
 import { lastEditedFeature } from './last-edited';
 import { linkedReferencesFeature } from './linked-references';
@@ -19,5 +20,6 @@ export const FEATURES: FeatureDefinition[] = [
 	emojiShortcodesFeature,
 	naturalDatesFeature,
 	textExpansionFeature,
+	embedSizeFeature,
 	performanceTimingFeature,
 ];
