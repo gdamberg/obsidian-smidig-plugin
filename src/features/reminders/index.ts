@@ -14,7 +14,8 @@ import { defineFeature, Feature } from '../../core/feature';
 import { CreateReminderModal } from './create-reminder-modal';
 import { dueParts } from './due';
 import { renderDefaultList } from './list-setting';
-import { ReminderButtons } from './reminder-button';
+import type { NoteLinkButtons } from '../../core/note-links/header-buttons';
+import { reminderButtons } from './reminder-button';
 import { noteLink, notesWithSource, splitSelection } from './reminder-draft';
 import { DEFAULT_PROPERTY, propertyName, withReminderLink } from './reminder-property';
 
@@ -28,7 +29,7 @@ interface RemindersSettings {
 }
 
 class RemindersFeature extends Feature<RemindersSettings> {
-	private icons?: ReminderButtons;
+	private icons?: NoteLinkButtons;
 
 	onload() {
 		// Written for macOS only. Everything else leaves the feature idle.
@@ -76,7 +77,7 @@ class RemindersFeature extends Feature<RemindersSettings> {
 		);
 
 		// An icon in the header of a note that has reminders linked in its properties.
-		const icons = new ReminderButtons(this.app, () => propertyName(this.settings.property));
+		const icons = reminderButtons(this.app, () => propertyName(this.settings.property));
 		this.register(() => icons.removeAll());
 		this.icons = icons;
 		const refreshIcons = () => icons.refresh();

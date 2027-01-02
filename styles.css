@@ -706,3 +706,25 @@ If your plugin does not need CSS, delete this file.
 	font-size: var(--font-ui-small);
 	margin-top: var(--size-4-1);
 }
+
+.smidig-note-modal-wide {
+	width: 100%;
+}
+
+.smidig-note-modal-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-note-modal-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-apple-notes-choice {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin-top: var(--size-4-1);
+}
