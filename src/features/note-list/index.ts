@@ -11,6 +11,8 @@ interface NoteListSettings {
 	filters: NamedFilter[];
 	/** List notes in your bookmarks first. */
 	pinBookmarked: boolean;
+	/** How an image in a note shows in its row. */
+	images: 'thumbnail' | 'icon';
 }
 
 class NoteListFeature extends Feature<NoteListSettings> {
@@ -66,6 +68,7 @@ export const noteListFeature = defineFeature<NoteListSettings>({
 		namedOn: [],
 		filters: [],
 		pinBookmarked: true,
+		images: 'thumbnail',
 	},
 	settings: [
 		{
@@ -76,6 +79,15 @@ export const noteListFeature = defineFeature<NoteListSettings>({
 					name: 'Pin bookmarked notes to the top',
 					desc: 'Notes in your bookmarks are listed first, in the chosen order, and marked with a bookmark icon. They still have to match the search and the chips. Needs the Bookmarks core plugin.',
 					control: { type: 'toggle', key: 'pinBookmarked' },
+				},
+				{
+					name: 'Images',
+					desc: 'How an image in a note shows in the list. A thumbnail shows the first image in the note. An attachment icon marks a note with any image or file, like a paperclip.',
+					control: {
+						type: 'dropdown',
+						key: 'images',
+						options: { thumbnail: 'Thumbnail', icon: 'Attachment icon' },
+					},
 				},
 			],
 		},
