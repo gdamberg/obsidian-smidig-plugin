@@ -124,11 +124,9 @@ export class EventsPanel {
 		row.toggleClass('is-done', reminder.completed);
 		row.toggleClass('is-overdue', overdue);
 		const ring = row.createDiv({ cls: `${CLS}-ring` });
-		ring.style.borderColor = calendarColor(reminder.list);
-		if (reminder.completed) {
-			ring.style.backgroundColor = calendarColor(reminder.list);
-			setIcon(ring, 'check');
-		}
+		// The styles tone the list colour down, so it only tints the circle.
+		ring.setCssProps({ '--smidig-list-color': calendarColor(reminder.list) });
+		if (reminder.completed) setIcon(ring, 'check');
 		const text = row.createDiv({ cls: `${CLS}-text` });
 		text.createDiv({ cls: `${CLS}-title`, text: reminder.title });
 		const due = moment.unix(reminder.due);

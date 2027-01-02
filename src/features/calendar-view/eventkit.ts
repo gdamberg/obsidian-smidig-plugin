@@ -1,5 +1,6 @@
 import { Platform } from 'obsidian';
 import { EVENTKIT_SCRIPT } from './eventkit-script';
+import type { DueParts } from './due';
 import type { Reminder } from './reminders';
 
 export interface CalendarInfo {
@@ -43,6 +44,10 @@ type Raw = {
 	status?: number;
 	events?: RawEvent[];
 	calendars?: Partial<CalendarInfo>[];
+	message?: string;
+	created?: boolean;
+	id?: string;
+	list?: string;
 	reminders?: (Omit<Reminder, 'list'> & { list: Partial<CalendarInfo> })[];
 };
 
@@ -191,6 +196,37 @@ export async function requestRemindersAccess(): Promise<'allowed' | 'denied' | '
 	} catch (error) {
 		console.error('Smidig: could not ask for access to reminders', error);
 		return 'failed';
+	}
+}
+
+export interface NewReminder {
+	title: string;
+	notes: string;
+	/** A link shown in the reminder. */
+	url: string;
+	/** A reminder list id, or empty for the default list. */
+	listId: string;
+	due: DueParts | null;
+}
+
+export type CreateResult =
+	| { ok: true; list: string; id: string }
+	| { ok: false; reason: 'access' | 'failed'; detail?: string };
+
+/** Adds one reminder to the Reminders app. Nothing existing is changed. */
+export async function createReminder(reminder: NewReminder): Promise<CreateResult> {
+	try {
+		const raw = await runScript(['create-reminder', JSON.stringify(reminder)]);
+		if (raw.error === 'access') return { ok: false, reason: 'access' };
+		if (raw.error) return { ok: false, reason: 'failed', detail: raw.message };
+		return { ok: true, list: raw.list ?? '', id: raw.id ?? '' };
+	} catch (error) {
+		console.error('Smidig: could not create the reminder', error);
+		return {
+			ok: false,
+			reason: 'failed',
+			detail: error instanceof Error ? error.message : String(error),
+		};
 	}
 }
 

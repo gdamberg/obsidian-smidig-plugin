@@ -238,8 +238,9 @@ If your plugin does not need CSS, delete this file.
 	background-color: var(--background-modifier-hover);
 }
 
-/* The open circle of a reminder, in the colour of its list. */
+/* The circle of a reminder. The list colour is mixed with transparency, so it tints the circle and doesn't shout. */
 .smidig-calendar-events-ring {
+	--smidig-ring: color-mix(in srgb, var(--smidig-list-color, var(--text-faint)) 55%, transparent);
 	flex: 0 0 var(--size-4-4);
 	width: var(--size-4-4);
 	height: var(--size-4-4);
@@ -247,9 +248,13 @@ If your plugin does not need CSS, delete this file.
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border: var(--size-2-1) solid var(--text-faint);
+	border: var(--border-width) solid var(--smidig-ring);
 	border-radius: 50%;
-	color: var(--text-on-accent);
+	color: var(--smidig-ring);
+}
+
+.smidig-calendar-events-reminder.is-done .smidig-calendar-events-ring {
+	background-color: color-mix(in srgb, var(--smidig-list-color, var(--text-faint)) 18%, transparent);
 }
 
 .smidig-calendar-events-ring svg {
@@ -674,4 +679,24 @@ If your plugin does not need CSS, delete this file.
 .smidig-snippets-row textarea {
 	flex: 1;
 	resize: vertical;
+}
+
+.smidig-reminder-modal-wide {
+	width: 100%;
+}
+
+.smidig-reminder-modal-bad {
+	color: var(--text-error);
+}
+
+.smidig-reminder-modal-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+	margin-bottom: var(--size-4-2);
+}
+
+.smidig-reminder-modal-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: var(--size-4-2);
 }

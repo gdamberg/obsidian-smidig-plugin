@@ -5,7 +5,8 @@
  *
  * Arguments: "events" <start seconds> <end seconds>, "calendars",
  * "reminders" <start seconds> <end seconds> <overdue 0|1> <completed 0|1>, or
- * "reminder-lists", or "reminders-access" (only asks for access). The first run of each kind asks macOS for access to
+ * "reminder-lists", "reminders-access" (only asks for access), or
+ * "create-reminder" <JSON>, which adds one new reminder and changes nothing else. The first run of each kind asks macOS for access to
  * calendars or reminders, which shows a dialog.
  */
 export const EVENTKIT_SCRIPT = String.raw`
@@ -176,15 +177,44 @@ function remindersBetween(store, argv) {
 	return found.map(reminderInfo).filter((r) => r !== null);
 }
 
+// Adds one reminder. input: { title, notes, url, listId, due: { year, month, day, hour?, minute? } }
+function createReminder(store, input) {
+	const reminder = $.EKReminder.reminderWithEventStore(store);
+	reminder.title = input.title;
+	if (input.notes) reminder.notes = input.notes;
+	if (input.url) reminder.URL = $.NSURL.URLWithString(input.url);
+	const chosen = input.listId ? store.calendarWithIdentifier(input.listId) : null;
+	reminder.calendar = chosen ? chosen : store.defaultCalendarForNewReminders;
+	if (input.due) {
+		const parts = $.NSDateComponents.alloc.init;
+		parts.year = input.due.year;
+		parts.month = input.due.month;
+		parts.day = input.due.day;
+		if (input.due.hour !== undefined) {
+			parts.hour = input.due.hour;
+			parts.minute = input.due.minute || 0;
+		}
+		reminder.dueDateComponents = parts;
+	}
+	const error = Ref();
+	if (!store.saveReminderCommitError(reminder, true, error)) {
+		let message = 'Could not save the reminder.';
+		try { message = str(error[0].localizedDescription) || message; } catch (e) {}
+		return JSON.stringify({ error: 'save', message });
+	}
+	return JSON.stringify({ created: true, id: str(reminder.calendarItemIdentifier), list: str(reminder.calendar.title) });
+}
+
 function run(argv) {
 	const store = $.EKEventStore.alloc.init;
-	const kind = ['reminders', 'reminder-lists', 'reminders-access'].includes(argv[0])
+	const kind = ['reminders', 'reminder-lists', 'reminders-access', 'create-reminder'].includes(argv[0])
 		? 'reminders'
 		: 'events';
 	const status = access(store, kind);
 	if (status !== 3) return JSON.stringify({ error: 'access', status });
 
 	if (argv[0] === 'reminders-access') return JSON.stringify({ granted: true });
+	if (argv[0] === 'create-reminder') return createReminder(store, JSON.parse(argv[1]));
 	if (argv[0] === 'calendars') {
 		const calendars = list(store.calendarsForEntityType($.EKEntityTypeEvent));
 		return JSON.stringify({ calendars: calendars.map(calendarInfo) });
