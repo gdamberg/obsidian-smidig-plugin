@@ -92,8 +92,10 @@ export class EventsPanel {
 		const start = shown.clone().startOf('day').toDate();
 		const end = shown.clone().add(1, 'day').startOf('day').toDate();
 		const overdue = this.host.showOverdueReminders();
+		// Earlier reminders only appear on today, so other days don't need them fetched.
+		const fetchOverdue = overdue && shown.isSame(moment(), 'day');
 		const completed = this.host.showCompletedReminders();
-		const result = await readReminders(start, end, overdue, completed);
+		const result = await readReminders(start, end, fetchOverdue, completed);
 		if (run !== this.run) return;
 
 		if (!result.ok) {

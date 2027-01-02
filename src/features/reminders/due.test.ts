@@ -43,6 +43,14 @@ describe('dueFromInputs', () => {
 		assert.equal(dueFromInputs('', ''), null);
 		assert.equal(dueFromInputs('2027-02-31', ''), null);
 		assert.equal(dueFromInputs('2027-03-09', '25:00'), null);
+		assert.equal(dueFromInputs('2027-03-09', 'noon'), null);
+	});
+});
+
+describe('dueFromInputs: early years', () => {
+	it('keeps a year below 100 instead of reading it as 19xx', () => {
+		const due = dueFromInputs('0026-03-01', '');
+		assert.equal(due?.date.getFullYear(), 26);
 	});
 });
 

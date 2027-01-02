@@ -183,8 +183,10 @@ function createReminder(store, input) {
 	reminder.title = input.title;
 	if (input.notes) reminder.notes = input.notes;
 	if (input.url) reminder.URL = $.NSURL.URLWithString(input.url);
+	// An unknown id can give an empty object that still counts as true, so ask it for its id.
 	const chosen = input.listId ? store.calendarWithIdentifier(input.listId) : null;
-	reminder.calendar = chosen ? chosen : store.defaultCalendarForNewReminders;
+	const found = chosen && str(chosen.calendarIdentifier) ? chosen : null;
+	reminder.calendar = found ? found : store.defaultCalendarForNewReminders;
 	if (input.due) {
 		const parts = $.NSDateComponents.alloc.init;
 		parts.year = input.due.year;

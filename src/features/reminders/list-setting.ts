@@ -51,11 +51,13 @@ export function renderDefaultList(el: HTMLElement, api: FeatureSettingsApi): voi
 		for (const list of result.calendars) {
 			select.createEl('option', { value: list.id, text: list.title });
 		}
-		const found = result.calendars.some((l) => l.id === saved);
-		select.value = found ? saved : '';
+		// A saved list that isn't there is shown as missing and kept, because the
+		// read may just be incomplete. The dialog uses the default list meanwhile.
+		if (saved && !result.calendars.some((l) => l.id === saved)) {
+			select.createEl('option', { value: saved, text: 'List not found (using the default)' });
+		}
+		select.value = saved;
 		select.disabled = false;
-		// The list was deleted, so stop keeping its id and use the default.
-		if (saved && !found) void api.set('list', '');
 	};
 	void load();
 }

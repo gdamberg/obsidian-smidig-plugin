@@ -39,7 +39,7 @@ function renderChoice(
 ): void {
 	const list = el.createDiv({ cls: CLS });
 	if (!Platform.isMacOS) {
-		list.setText(`Only on macOS can ${noun} be read.`);
+		list.setText(`${noun.charAt(0).toUpperCase()}${noun.slice(1)} can only be read on macOS.`);
 		return;
 	}
 	list.setText(`Loading ${noun}…`);

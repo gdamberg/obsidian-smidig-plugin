@@ -29,11 +29,16 @@ export function parseDue(text: string, ref: Date = new Date()): Due | null {
 export function dueFromInputs(day: string, time: string): Due | null {
 	const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day.trim());
 	if (!d) return null;
-	const t = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
+	const text = time.trim();
+	const t = /^(\d{1,2}):(\d{2})$/.exec(text);
+	// A time that was typed but can't be read is an error, not "no time".
+	if (text && !t) return null;
 	const hours = t ? Number(t[1]) : 0;
 	const minutes = t ? Number(t[2]) : 0;
 	if (hours > 23 || minutes > 59) return null;
-	const date = new Date(Number(d[1]), Number(d[2]) - 1, Number(d[3]), hours, minutes);
+	// setFullYear keeps a year below 100, which the Date constructor would map to 19xx.
+	const date = new Date(2000, 0, 1, hours, minutes);
+	date.setFullYear(Number(d[1]), Number(d[2]) - 1, Number(d[3]));
 	// A day like 2027-02-31 rolls over to March, which is not what was typed.
 	if (date.getMonth() !== Number(d[2]) - 1) return null;
 	return { date, hasTime: t !== null };
