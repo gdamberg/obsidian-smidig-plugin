@@ -3,8 +3,10 @@
  * events through EventKit, which expands recurring events and knows which
  * invitations were declined. It only reads, and prints one line of JSON.
  *
- * Arguments: "events" <start seconds> <end seconds>, or "calendars".
- * The first run asks macOS for calendar access, which shows a dialog.
+ * Arguments: "events" <start seconds> <end seconds>, "calendars",
+ * "reminders" <start seconds> <end seconds> <overdue 0|1> <completed 0|1>, or
+ * "reminder-lists", or "reminders-access" (only asks for access). The first run of each kind asks macOS for access to
+ * calendars or reminders, which shows a dialog.
  */
 export const EVENTKIT_SCRIPT = String.raw`
 ObjC.import('EventKit');
@@ -51,25 +53,40 @@ function calendarInfo(calendar) {
 }
 
 // 0 not asked, 1 restricted, 2 denied, 3 allowed, 4 write only
-function access(store) {
-	let status = Number($.EKEventStore.authorizationStatusForEntityType($.EKEntityTypeEvent));
+// kind is 'events' or 'reminders'.
+function access(store, kind) {
+	const type = kind === 'reminders' ? $.EKEntityTypeReminder : $.EKEntityTypeEvent;
+	let status = Number($.EKEventStore.authorizationStatusForEntityType(type));
 	if (status !== 0) return status;
 
 	let answered = false;
 	const done = () => { answered = true; };
-	if (typeof store.requestFullAccessToEventsWithCompletion === 'function') {
-		store.requestFullAccessToEventsWithCompletion(done);
+	const full = kind === 'reminders'
+		? 'requestFullAccessToRemindersWithCompletion'
+		: 'requestFullAccessToEventsWithCompletion';
+	if (typeof store[full] === 'function') {
+		store[full](done);
 	} else {
-		store.requestAccessToEntityTypeCompletion($.EKEntityTypeEvent, done);
+		store.requestAccessToEntityTypeCompletion(type, done);
 	}
-	const until = $.NSDate.dateWithTimeIntervalSinceNow(120);
-	while (!answered && $.NSDate.date.compare(until) < 0) {
+	// The answer is also visible in the status, which does not depend on macOS
+	// calling back, so stop as soon as either shows it.
+	wait(
+		() => answered || Number($.EKEventStore.authorizationStatusForEntityType(type)) !== 0,
+		120,
+	);
+	return Number($.EKEventStore.authorizationStatusForEntityType(type));
+}
+
+// Lets macOS deliver callbacks until done() is true, for at most this many seconds.
+function wait(done, limit) {
+	const until = $.NSDate.dateWithTimeIntervalSinceNow(limit);
+	while (!done() && $.NSDate.date.compare(until) < 0) {
 		$.NSRunLoop.currentRunLoop.runModeBeforeDate(
 			$.NSDefaultRunLoopMode,
 			$.NSDate.dateWithTimeIntervalSinceNow(0.1),
 		);
 	}
-	return Number($.EKEventStore.authorizationStatusForEntityType($.EKEntityTypeEvent));
 }
 
 // Runs fn, and gives fallback if it throws. For properties that are not part of the documented API.
@@ -108,14 +125,76 @@ function eventInfo(ev) {
 	};
 }
 
+// The due date of a reminder: seconds, and whether it has a time of day.
+function dueInfo(rem) {
+	const comps = rem.dueDateComponents;
+	if (!comps) return null;
+	const calendar = comps.calendar ? comps.calendar : $.NSCalendar.currentCalendar;
+	const date = calendar.dateFromComponents(comps);
+	if (!date) return null;
+	// A part that is not set reads as a very large number.
+	const hour = Number(comps.hour);
+	return { due: seconds(date), hasTime: hour >= 0 && hour < 24 };
+}
+
+function reminderInfo(rem) {
+	const due = dueInfo(rem);
+	if (!due) return null;
+	return {
+		id: str(rem.calendarItemIdentifier),
+		title: str(rem.title),
+		due: due.due,
+		hasTime: due.hasTime,
+		completed: !!rem.completed,
+		completedAt: rem.completionDate ? seconds(rem.completionDate) : null,
+		list: calendarInfo(rem.calendar),
+	};
+}
+
+// Reminders come through a callback, so wait for it.
+function fetchReminders(store, predicate) {
+	let found = null;
+	store.fetchRemindersMatchingPredicateCompletion(predicate, (array) => { found = array; });
+	wait(() => found !== null, 60);
+	return found ? list(found) : [];
+}
+
+function remindersBetween(store, argv) {
+	const start = $.NSDate.dateWithTimeIntervalSince1970(Number(argv[1]));
+	const end = $.NSDate.dateWithTimeIntervalSince1970(Number(argv[2]));
+	const overdue = argv[3] === '1';
+	const completed = argv[4] === '1';
+	// With no start date, everything due before the end comes back, overdue ones too.
+	const open = store.predicateForIncompleteRemindersWithDueDateStartingEndingCalendars(
+		overdue ? $() : start, end, $());
+	const found = fetchReminders(store, open);
+	if (completed) {
+		const done = store.predicateForCompletedRemindersWithCompletionDateStartingEndingCalendars(
+			start, end, $());
+		found.push(...fetchReminders(store, done));
+	}
+	return found.map(reminderInfo).filter((r) => r !== null);
+}
+
 function run(argv) {
 	const store = $.EKEventStore.alloc.init;
-	const status = access(store);
+	const kind = ['reminders', 'reminder-lists', 'reminders-access'].includes(argv[0])
+		? 'reminders'
+		: 'events';
+	const status = access(store, kind);
 	if (status !== 3) return JSON.stringify({ error: 'access', status });
 
+	if (argv[0] === 'reminders-access') return JSON.stringify({ granted: true });
 	if (argv[0] === 'calendars') {
 		const calendars = list(store.calendarsForEntityType($.EKEntityTypeEvent));
 		return JSON.stringify({ calendars: calendars.map(calendarInfo) });
+	}
+	if (argv[0] === 'reminder-lists') {
+		const lists = list(store.calendarsForEntityType($.EKEntityTypeReminder));
+		return JSON.stringify({ calendars: lists.map(calendarInfo) });
+	}
+	if (argv[0] === 'reminders') {
+		return JSON.stringify({ reminders: remindersBetween(store, argv) });
 	}
 
 	const start = $.NSDate.dateWithTimeIntervalSince1970(Number(argv[1]));

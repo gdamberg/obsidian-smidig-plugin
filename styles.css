@@ -215,6 +215,57 @@ If your plugin does not need CSS, delete this file.
 	font-size: var(--font-ui-smaller);
 }
 
+.smidig-calendar-events-reminders {
+	margin-top: var(--size-4-3);
+}
+
+.smidig-calendar-events-section {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	margin-bottom: var(--size-2-3);
+}
+
+.smidig-calendar-events-reminder {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-2-3) var(--size-4-1);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.smidig-calendar-events-reminder:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+/* The open circle of a reminder, in the colour of its list. */
+.smidig-calendar-events-ring {
+	flex: 0 0 var(--size-4-4);
+	width: var(--size-4-4);
+	height: var(--size-4-4);
+	margin-top: var(--size-2-1);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: var(--size-2-1) solid var(--text-faint);
+	border-radius: 50%;
+	color: var(--text-on-accent);
+}
+
+.smidig-calendar-events-ring svg {
+	width: var(--size-4-3);
+	height: var(--size-4-3);
+}
+
+.smidig-calendar-events-reminder.is-done .smidig-calendar-events-title {
+	color: var(--text-faint);
+	text-decoration: line-through;
+}
+
+.smidig-calendar-events-reminder.is-overdue .smidig-calendar-events-time {
+	color: var(--text-error);
+}
+
 .smidig-calendar-modal-meta {
 	color: var(--text-muted);
 }

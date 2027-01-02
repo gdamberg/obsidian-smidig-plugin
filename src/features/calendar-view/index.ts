@@ -1,7 +1,8 @@
-import { Platform } from 'obsidian';
+import { Notice, Platform } from 'obsidian';
 import { defineFeature, Feature } from '../../core/feature';
 import { AddSettings, addEvent } from './add-events';
-import { renderCalendarChoice } from './calendar-choice';
+import { renderCalendarChoice, renderReminderListChoice } from './calendar-choice';
+import { requestRemindersAccess } from './eventkit';
 import { renderTemplateSetting } from './template-setting';
 import type { FirstDay } from './month';
 import { CalendarView, VIEW_TYPE } from './view';
@@ -11,10 +12,21 @@ interface CalendarSettings extends AddSettings {
 	showWeekNumbers: boolean;
 	/** Ids of calendars switched off. New calendars are on. */
 	hiddenCalendars: string[];
+	/** Show the day's reminders below its events. */
+	showReminders: boolean;
+	/** Ids of reminder lists switched off. New lists are on. */
+	hiddenReminderLists: string[];
+	/** On today, also show unfinished reminders from earlier days. */
+	showOverdueReminders: boolean;
+	showCompletedReminders: boolean;
 }
 
 class CalendarFeature extends Feature<CalendarSettings> {
+	/** To notice the moment Show reminders is switched on. */
+	private remindersWereOn = false;
+
 	onload() {
+		this.remindersWereOn = this.settings.showReminders;
 		// Written for macOS only. Everything else leaves the feature idle.
 		if (!Platform.isMacOS) return;
 
@@ -24,6 +36,10 @@ class CalendarFeature extends Feature<CalendarSettings> {
 					firstDay: () => this.settings.firstDay,
 					showWeekNumbers: () => this.settings.showWeekNumbers,
 					hiddenCalendars: () => this.settings.hiddenCalendars,
+					showReminders: () => this.settings.showReminders,
+					hiddenReminderLists: () => this.settings.hiddenReminderLists,
+					showOverdueReminders: () => this.settings.showOverdueReminders,
+					showCompletedReminders: () => this.settings.showCompletedReminders,
 					addEvent: (event, day) =>
 						addEvent(this.app, this.settings, event, day),
 				}),
@@ -37,6 +53,32 @@ class CalendarFeature extends Feature<CalendarSettings> {
 	}
 
 	onSettingsChange() {
+		if (Platform.isMacOS && this.settings.showReminders && !this.remindersWereOn) {
+			void this.askForReminders();
+		}
+		this.remindersWereOn = this.settings.showReminders;
+		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) {
+			if (leaf.view instanceof CalendarView) leaf.view.refresh();
+		}
+	}
+
+	/** Asks macOS at once, so the answer doesn't wait for the calendar to be opened. */
+	private async askForReminders(): Promise<void> {
+		const result = await requestRemindersAccess();
+		if (result === 'allowed') {
+			new Notice('Obsidian may read your reminders.');
+			this.refreshViews();
+		} else if (result === 'denied') {
+			new Notice(
+				'Obsidian is not allowed to read your reminders. Allow it in System Settings → Privacy & Security → Reminders.',
+				10000,
+			);
+		} else {
+			new Notice('Could not ask for access to your reminders.');
+		}
+	}
+
+	private refreshViews(): void {
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) {
 			if (leaf.view instanceof CalendarView) leaf.view.refresh();
 		}
@@ -62,6 +104,10 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 		firstDay: 'locale',
 		showWeekNumbers: false,
 		hiddenCalendars: [],
+		showReminders: false,
+		hiddenReminderLists: [],
+		showOverdueReminders: true,
+		showCompletedReminders: false,
 		sectionHeading: 'Meetings',
 		headingLevel: '2',
 		order: 'time',
@@ -98,6 +144,32 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 					name: 'Calendars',
 					desc: 'Choose which calendars to show. New calendars are shown automatically.',
 					render: (setting, _group, api) => renderCalendarChoice(setting.controlEl, api),
+				},
+			],
+		},
+		{
+			type: 'group',
+			heading: 'Reminders',
+			items: [
+				{
+					name: 'Show reminders',
+					desc: 'List the reminders due on the day you view, below its events. Turning this on asks macOS to let Obsidian read your reminders. Selecting a reminder opens it in the Reminders app.',
+					control: { type: 'toggle', key: 'showReminders' },
+				},
+				{
+					name: 'Reminder lists',
+					desc: 'Choose which lists to show. New lists are shown automatically.',
+					render: (setting, _group, api) => renderReminderListChoice(setting.controlEl, api),
+				},
+				{
+					name: 'Show overdue reminders on today',
+					desc: 'Also list unfinished reminders from earlier days when you view today.',
+					control: { type: 'toggle', key: 'showOverdueReminders' },
+				},
+				{
+					name: 'Show completed reminders',
+					desc: 'Also list reminders you completed on the day you view, greyed out.',
+					control: { type: 'toggle', key: 'showCompletedReminders' },
 				},
 			],
 		},
