@@ -5,7 +5,7 @@
  *
  * Arguments: "events" <start seconds> <end seconds>, "calendars",
  * "reminders" <start seconds> <end seconds> <overdue 0|1> <completed 0|1>, or
- * "reminder-lists", "reminders-access" (only asks for access), or
+ * "reminder-lists", "reminders-access" (only asks for access), "reminders-status" (never asks), or
  * "create-reminder" <JSON>, which adds one new reminder and changes nothing else. The first run of each kind asks macOS for access to
  * calendars or reminders, which shows a dialog.
  */
@@ -206,6 +206,10 @@ function createReminder(store, input) {
 }
 
 function run(argv) {
+	// Only reports the answer macOS already has, and never shows the dialog.
+	if (argv[0] === 'reminders-status') {
+		return JSON.stringify({ status: Number($.EKEventStore.authorizationStatusForEntityType($.EKEntityTypeReminder)) });
+	}
 	const store = $.EKEventStore.alloc.init;
 	const kind = ['reminders', 'reminder-lists', 'reminders-access', 'create-reminder'].includes(argv[0])
 		? 'reminders'

@@ -700,3 +700,9 @@ If your plugin does not need CSS, delete this file.
 	font-size: var(--font-ui-smaller);
 	margin-bottom: var(--size-4-2);
 }
+
+.smidig-reminders-choice {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin-top: var(--size-4-1);
+}

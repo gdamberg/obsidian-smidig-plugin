@@ -1,27 +1,8 @@
-import {
-	type Editor,
-	type MarkdownFileInfo,
-	MarkdownView,
-	type Menu,
-	Notice,
-	Platform,
-	type TAbstractFile,
-	TFile,
-} from 'obsidian';
+import { Notice, Platform } from 'obsidian';
+import { requestRemindersAccess } from '../../core/eventkit/eventkit';
 import { defineFeature, Feature } from '../../core/feature';
 import { AddSettings, addEvent } from './add-events';
-import {
-	renderCalendarChoice,
-	renderDefaultReminderList,
-	renderReminderListChoice,
-} from './calendar-choice';
-import { CreateReminderModal } from './create-reminder-modal';
-import { createReminder, readReminderLists, requestRemindersAccess } from '../../core/eventkit/eventkit';
-import { dueParts } from './due';
-import { ReminderButtons } from './reminder-button';
-import { DEFAULT_PROPERTY, propertyName, withReminderLink } from './reminder-property';
-import { reminderLink } from '../../core/eventkit/reminder';
-import { noteLink, notesWithSource, splitSelection } from './reminder-draft';
+import { renderCalendarChoice, renderReminderListChoice } from './calendar-choice';
 import { renderTemplateSetting } from './template-setting';
 import type { FirstDay } from './month';
 import { CalendarView, VIEW_TYPE } from './view';
@@ -38,18 +19,11 @@ interface CalendarSettings extends AddSettings {
 	/** On today, also show unfinished reminders from earlier days. */
 	showOverdueReminders: boolean;
 	showCompletedReminders: boolean;
-	/** How the Create reminder dialog takes a due date. It remembers the last choice. */
-	reminderDateInput: 'text' | 'picker';
-	/** Id of the list new reminders start in, or empty for the Reminders default list. */
-	reminderList: string;
-	/** The note property that holds links to reminders made from the note. */
-	reminderProperty: string;
 }
 
 class CalendarFeature extends Feature<CalendarSettings> {
 	/** To notice the moment Show reminders is switched on. */
 	private remindersWereOn = false;
-	private icons?: ReminderButtons;
 
 	onload() {
 		this.remindersWereOn = this.settings.showReminders;
@@ -70,57 +44,6 @@ class CalendarFeature extends Feature<CalendarSettings> {
 						addEvent(this.app, this.settings, event, day),
 				}),
 		);
-		this.addCommand({
-			id: 'create-reminder',
-			name: 'Create reminder',
-			checkCallback: (checking) => {
-				const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (!view?.file) return false;
-				if (!checking) {
-					// The selection only exists in the editor, not in reading view.
-					const selection = view.getMode() === 'source' ? view.editor.getSelection() : '';
-					this.openReminderDialog(view.file, selection);
-				}
-				return true;
-			},
-		});
-		this.registerEvent(
-			this.app.workspace.on('editor-menu', (menu: Menu, editor: Editor, ctx: MarkdownFileInfo) => {
-				const { file } = ctx;
-				if (!file || !editor.getSelection().trim()) return;
-				menu.addItem((item) =>
-					item
-						.setTitle('Create reminder')
-						.setIcon('list-plus')
-						.setSection('smidig-reminder')
-						.onClick(() => this.openReminderDialog(file, editor.getSelection())),
-				);
-			}),
-		);
-		// A note in the file explorer, or in a note's More options menu.
-		this.registerEvent(
-			this.app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
-				if (!(file instanceof TFile) || file.extension !== 'md') return;
-				menu.addItem((item) =>
-					item
-						.setTitle('Create reminder from note')
-						.setIcon('list-plus')
-						.setSection('smidig-reminder')
-						.onClick(() => this.openReminderDialog(file, '')),
-				);
-			}),
-		);
-		// An icon in the header of a note that has reminders linked in its properties.
-		const icons = new ReminderButtons(this.app, () => propertyName(this.settings.reminderProperty));
-		this.register(() => icons.removeAll());
-		this.icons = icons;
-		const refreshIcons = () => icons.refresh();
-		this.registerEvent(this.app.workspace.on('file-open', refreshIcons));
-		this.registerEvent(this.app.workspace.on('active-leaf-change', refreshIcons));
-		this.registerEvent(this.app.workspace.on('layout-change', refreshIcons));
-		this.registerEvent(this.app.metadataCache.on('changed', refreshIcons));
-		this.app.workspace.onLayoutReady(refreshIcons);
-
 		this.addRibbonIcon('calendar-days', 'Open calendar', () => void this.reveal());
 		this.addCommand({
 			id: 'open-calendar',
@@ -130,74 +53,12 @@ class CalendarFeature extends Feature<CalendarSettings> {
 	}
 
 	onSettingsChange() {
-		this.icons?.refresh();
 		if (Platform.isMacOS && this.settings.showReminders && !this.remindersWereOn) {
 			void this.askForReminders();
 		}
 		this.remindersWereOn = this.settings.showReminders;
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) {
 			if (leaf.view instanceof CalendarView) leaf.view.refresh();
-		}
-	}
-
-	/**
-	 * Opens the dialog for the selected text, or for the note as a whole when
-	 * nothing is selected. The reminder gets a link back to the note, which
-	 * holds the vault name and the note's path.
-	 */
-	private openReminderDialog(file: TFile, selection: string): void {
-		const { title, notes } = selection.trim() !== ''
-			? splitSelection(selection)
-			: { title: file.basename, notes: '' };
-
-		new CreateReminderModal(
-			this.app,
-			title,
-			{ dateInput: this.settings.reminderDateInput, list: this.settings.reminderList },
-			{
-				lists: async () => {
-					const result = await readReminderLists();
-					return result.ok ? result.calendars : null;
-				},
-				rememberDateInput: (mode) => {
-					this.settings.reminderDateInput = mode;
-					void this.ctx.saveSettings();
-				},
-				submit: async (values) => {
-					// Built now, so a note moved while the dialog was open still links right.
-					const url = noteLink(this.app.vault.getName(), file.path);
-					const result = await createReminder({
-						title: values.title,
-						// The link is in the notes too: Reminders can hide the link field.
-						notes: notesWithSource(notes, file.basename, url),
-						url,
-						listId: values.listId,
-						due: values.due ? dueParts(values.due) : null,
-					});
-					if (result.ok) {
-						new Notice(result.list ? `Reminder created in ${result.list}.` : 'Reminder created.');
-						await this.linkFromNote(file, result.id);
-						return null;
-					}
-					return result.reason === 'access'
-						? 'Obsidian is not allowed to use your reminders. Allow it in System Settings → Privacy & Security → Reminders.'
-						: `Could not create the reminder. ${result.detail ?? ''}`.trim();
-				},
-			},
-		).open();
-	}
-
-	/** Adds the reminder's link to the note's properties, so the note points back to it. */
-	private async linkFromNote(file: TFile, id: string): Promise<void> {
-		if (!id) return;
-		const property = propertyName(this.settings.reminderProperty);
-		try {
-			await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-				frontmatter[property] = withReminderLink(frontmatter[property], reminderLink(id));
-			});
-		} catch (error) {
-			console.error('Smidig: could not add the reminder link to the note', error);
-			new Notice('The reminder was created, but its link could not be added to the note.');
 		}
 	}
 
@@ -247,9 +108,6 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 		hiddenReminderLists: [],
 		showOverdueReminders: true,
 		showCompletedReminders: false,
-		reminderDateInput: 'text',
-		reminderList: '',
-		reminderProperty: DEFAULT_PROPERTY,
 		sectionHeading: 'Meetings',
 		headingLevel: '2',
 		order: 'time',
@@ -302,21 +160,6 @@ export const calendarViewFeature = defineFeature<CalendarSettings>({
 					name: 'Reminder lists',
 					desc: 'Choose which lists to show. New lists are shown automatically.',
 					render: (setting, _group, api) => renderReminderListChoice(setting.controlEl, api),
-				},
-				{
-					name: 'Create reminders from notes',
-					desc: 'Use the command Create reminder or the right-click menu. With text selected, the first line becomes the title. Without a selection, the note\'s title does, and the right-click menu of the note in the file explorer or More options offers it too. The reminder links back to the note, in its link field and as text in its notes. The link holds your vault name and the note path, and Reminders may sync it to iCloud. Works without Show reminders. The link to each reminder is also saved in the properties of the note.',
-					render: () => undefined,
-				},
-				{
-					name: 'Default list for new reminders',
-					desc: 'The list the Create reminder dialog starts with. You can still pick another list in the dialog. Lists are read once Show reminders is on.',
-					render: (setting, _group, api) => renderDefaultReminderList(setting.controlEl, api),
-				},
-				{
-					name: 'Reminder property',
-					desc: 'The note property that gets a link to each reminder made from the note. An icon in the note header opens them. Letters, digits, dash and underscore. Adding the link rewrites the note\'s properties, so their formatting may change.',
-					control: { type: 'text', key: 'reminderProperty', placeholder: DEFAULT_PROPERTY },
 				},
 				{
 					name: 'Show overdue reminders on today',

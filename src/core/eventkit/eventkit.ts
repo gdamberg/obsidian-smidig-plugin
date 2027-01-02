@@ -229,6 +229,21 @@ export async function createReminder(reminder: NewReminder): Promise<CreateResul
 	}
 }
 
+/**
+ * Whether Obsidian may read reminders, without asking. `not-asked` means
+ * macOS has not shown its dialog yet.
+ */
+export async function readRemindersStatus(): Promise<'allowed' | 'not-asked' | 'denied' | 'failed'> {
+	try {
+		const raw = await runScript(['reminders-status']);
+		if (raw.status === 3) return 'allowed';
+		return raw.status === 0 ? 'not-asked' : 'denied';
+	} catch (error) {
+		console.error('Smidig: could not check access to reminders', error);
+		return 'failed';
+	}
+}
+
 /** Every reminder list, sorted by name. */
 export async function readReminderLists(): Promise<CalendarsResult> {
 	try {
